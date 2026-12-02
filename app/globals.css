@@ -225,6 +225,84 @@ body {
 .group:hover .reveal-img, .group:focus-visible .reveal-img { filter: none; transform: scale(1.04); }
 @media (hover: none) { .reveal-img { filter: none; } }
 
+/* Ecosystem constellation (home): hub, worlds, bridges */
+@property --nx-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.nx-spot {
+  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), color-mix(in oklab, var(--brand) 13%, transparent), transparent 65%);
+}
+.nx-orbit { transform-box: view-box; transform-origin: 300px 292px; animation: spin 90s linear infinite; }
+.nx-orbit-rev { animation-duration: 50s; animation-direction: reverse; }
+
+.nx-edge { transition: opacity 0.5s; }
+.nx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s cubic-bezier(0.6, 0, 0.2, 1), stroke-width 0.4s; }
+.nx[data-seen="true"] .nx-draw { stroke-dashoffset: 0; }
+.nx-edge[data-on="false"] { opacity: 0.32; }
+.nx-flow { stroke-dasharray: 1.4 4.6; opacity: 0; transition: opacity 0.5s, stroke-width 0.4s; animation: nx-flow 1.6s linear infinite; filter: drop-shadow(0 0 5px var(--c)); }
+.nx-edge[data-on="true"] .nx-flow { opacity: 1; }
+@keyframes nx-flow { to { stroke-dashoffset: -12; } }
+.nx-particle { transition: opacity 0.5s; }
+.nx-particle[data-on="false"] { opacity: 0.35; }
+
+.nx-pill {
+  color: var(--muted);
+  border-color: var(--line-2);
+  background: color-mix(in oklab, var(--bg-2) 80%, transparent);
+  transition: color 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s;
+}
+.nx-pill[data-on="true"] {
+  color: var(--fg);
+  border-color: color-mix(in oklab, var(--c) 65%, transparent);
+  box-shadow: 0 0 24px -6px color-mix(in oklab, var(--c) 70%, transparent);
+}
+
+.nx-ring {
+  background: conic-gradient(from 0deg, var(--c), transparent 30%, transparent 55%, color-mix(in oklab, var(--c) 60%, transparent) 75%, var(--c));
+  animation: spin 7s linear infinite;
+  opacity: 0.55;
+  transition: opacity 0.5s;
+}
+.nx-node { transition: opacity 0.5s, filter 0.5s; }
+.nx-node[data-on="false"] { opacity: 0.4; filter: saturate(0.4); }
+.nx-node .nx-orb { transition: box-shadow 0.5s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nx-node[data-on="true"] .nx-ring, .nx-node:focus-visible .nx-ring { opacity: 1; }
+.nx-node[data-hot="true"] .nx-orb, .nx-node:focus-visible .nx-orb {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--c) 50%, transparent), 0 0 50px -6px color-mix(in oklab, var(--c) 75%, transparent);
+}
+.nx-ping { animation: nx-ping 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.nx-ping-2 { animation-delay: 1.8s; }
+@keyframes nx-ping {
+  from { transform: scale(0.9); opacity: 0.7; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+
+.nx-card {
+  border: 1px solid var(--line);
+  background: var(--card);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s, border-color 0.3s;
+}
+.nx-card[data-on="true"] {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(from var(--nx-a), var(--c1), transparent 22%, transparent 45%, var(--c2), transparent 72%, transparent 92%, var(--c1)) border-box;
+  animation: nx-border 4s linear infinite;
+  transform: translateX(6px);
+  box-shadow: 0 24px 60px -32px color-mix(in oklab, var(--c1) 80%, transparent);
+}
+@media (max-width: 1023px) { .nx-card[data-on="true"] { transform: none; } }
+@keyframes nx-border { to { --nx-a: 360deg; } }
+.nx-progress {
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  transform-origin: left;
+  animation: nx-progress linear both;
+}
+@keyframes nx-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -256,6 +334,6 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .rise, .live-dot, .sheen { animation: none; }
-  .stair-tile, .stair-tile .stair-img, .reveal-img { transition: none; }
+  .marquee, .rise, .live-dot, .sheen, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress { animation: none; }
+  .stair-tile, .stair-tile .stair-img, .reveal-img, .nx-draw, .nx-card { transition: none; }
 }

@@ -8,6 +8,7 @@ import CollectionLogo from "@/components/CollectionLogo";
 import { ItemCard } from "@/components/Cards";
 import { PriceChart, TokenTicker } from "@/components/home/Market";
 import SheenHeadline from "@/components/home/SheenHeadline";
+import Nexus from "@/components/home/Nexus";
 import Staircase, { stairTiles } from "@/components/home/Staircase";
 import { CatBadge, Change, Countdown, Sparkline, Tez, Verified } from "@/components/ui";
 import { CATEGORY_META, COLLECTIONS, DROPS, WORLD_PHOTOS, fmtNum, fmtUsd, getCollection, getItems, tezToUsd, timeframeMult, type Category } from "@/lib/data";
@@ -22,6 +23,7 @@ export default function Home() {
       <Playable />
       <Gallery />
       <DropsRail />
+      <Nexus />
       <Closing />
     </>
   );
