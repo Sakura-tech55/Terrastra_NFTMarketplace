@@ -101,9 +101,6 @@ export default function CollectionPage() {
               <div className="font-semibold">Playable in Liquen Arena · {c.game.game}</div>
               <div className="text-sm text-muted">{c.game.utility}</div>
             </div>
-            <a href="https://backgammon-iota-gules.vercel.app/" target="_blank" rel="noreferrer" className="btn btn-ghost">
-              Open Arena ↗
-            </a>
           </div>
         )}
 

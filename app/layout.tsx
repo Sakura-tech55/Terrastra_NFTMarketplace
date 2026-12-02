@@ -14,7 +14,7 @@ const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrumen
 const script = Great_Vibes({ subsets: ["latin"], variable: "--font-script-face", weight: "400" });
 
 export const metadata: Metadata = {
-  title: { default: "Terrastra · Property, play and art on Tezos", template: "%s · Terrastra" },
+  title: "Terrastra",
   description:
     "Terrastra is the Tezos marketplace for tokenized real estate, playable game assets and on-chain art. It is part of an ecosystem with TERRACITY and Liquen Arena.",
 };

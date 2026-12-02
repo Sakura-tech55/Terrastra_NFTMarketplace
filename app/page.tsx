@@ -318,9 +318,6 @@ function Playable() {
         <p className="text-muted mt-4 text-sm leading-relaxed">
           Avatars, dice, boards, chess sets and season passes are tokens in your wallet. Liquen Arena reads them when you sign in with the same Tezos address, so a purchase shows up in your next match.
         </p>
-        <a href="https://backgammon-iota-gules.vercel.app/" target="_blank" rel="noreferrer" className="btn btn-ghost mt-6">
-          Open Liquen Arena <ArrowUpRight className="w-4 h-4" />
-        </a>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {items.map((it) => (

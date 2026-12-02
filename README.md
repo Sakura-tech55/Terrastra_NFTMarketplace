@@ -21,7 +21,7 @@
 Terrastra is the trading layer that connects RedSwan's existing products. One Tezos address works across all of them.
 
 - **[TERRACITY](https://terracity.vercel.app/)** is the real-estate platform. Each property sits in its own legal entity (SPV), and its units are issued as FA2 tokens on Tezos. Terrastra is where those units are bought and resold.
-- **[Liquen Arena](https://backgammon-iota-gules.vercel.app/)** is the gaming platform, with backgammon and chess live today. Items bought on Terrastra show up in the player's Arena inventory.
+- **Liquen Arena** is the gaming platform, with backgammon and chess live today. Items bought on Terrastra show up in the player's Arena inventory.
 - **[RedSwan](https://redswan.us.com/)** brings institutional real-estate tokenization experience and sets the compliance standard for property listings.
 - **Tezos (ꜩ)** is the base token. Prices, fees, royalties and settlement are all in tez.
 

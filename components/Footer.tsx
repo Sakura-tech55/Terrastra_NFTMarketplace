@@ -3,7 +3,7 @@ import Link from "next/link";
 const COLS = [
   { h: "Marketplace", l: [["Explore", "/explore"], ["Real Estate", "/explore?cat=estate"], ["Games", "/explore?cat=games"], ["Art", "/explore?cat=art"], ["Drops", "/drops"]] },
   { h: "Create", l: [["Mint an NFT", "/create"], ["Tokenize a property", "/create?type=estate"], ["Launch game assets", "/create?type=game"], ["Creator royalties", "/create"]] },
-  { h: "Ecosystem", l: [["TERRACITY", "https://terracity.vercel.app/"], ["Liquen Arena", "https://backgammon-iota-gules.vercel.app/"], ["RedSwan", "https://redswan.us.com/"], ["Tezos", "https://tezos.com/"]] },
+  { h: "Ecosystem", l: [["TERRACITY", "https://terracity.vercel.app/"], ["RedSwan", "https://redswan.us.com/"], ["Tezos", "https://tezos.com/"]] },
 ];
 
 export default function Footer() {
