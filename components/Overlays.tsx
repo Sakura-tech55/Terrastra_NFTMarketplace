@@ -2,58 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, Info, Loader2, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Info, Loader2, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
 import Artwork from "./Artwork";
 import { Modal, Tez } from "./ui";
 import { fakeOpHash, fmtUsd, hashStr, tezToUsd } from "@/lib/data";
-import { resolveKey, useStore, type WalletProvider } from "@/lib/store";
-
-/* -------------------------------------------------------------- Wallet -- */
-const WALLETS: { id: WalletProvider; note: string; color: string }[] = [
-  { id: "Temple", note: "Browser extension", color: "#FF7A2F" },
-  { id: "Kukai", note: "Social login, web wallet", color: "#4B6BFB" },
-  { id: "Umami", note: "Desktop and mobile", color: "#2CC39A" },
-  { id: "Beacon", note: "Any Beacon-compatible wallet", color: "#7C5CFF" },
-];
-
-export function WalletModal() {
-  const s = useStore();
-  const [busy, setBusy] = useState<WalletProvider | null>(null);
-  useEffect(() => {
-    if (!s.walletOpen) setBusy(null);
-  }, [s.walletOpen]);
-  return (
-    <Modal open={s.walletOpen} onClose={() => s.setWalletOpen(false)} title="Connect a Tezos wallet">
-      <p className="text-sm text-muted -mt-1 mb-5">One address works across Terrastra, TERRACITY and Liquen Arena. You sign a message to log in, so there's no password.</p>
-      <div className="space-y-2">
-        {WALLETS.map((w) => (
-          <button
-            key={w.id}
-            disabled={!!busy}
-            onClick={() => {
-              setBusy(w.id);
-              setTimeout(() => s.connect(w.id), 900);
-            }}
-            className="w-full flex items-center gap-3 p-3 rounded-2xl border border-line hover:border-line-2 hover:bg-card-2 transition text-left disabled:opacity-60"
-          >
-            <span className="w-10 h-10 rounded-xl grid place-items-center text-white font-bold display" style={{ background: w.color }}>
-              {w.id[0]}
-            </span>
-            <span className="flex-1">
-              <span className="block font-medium">{w.id}</span>
-              <span className="block text-[12px] text-dim">{w.note}</span>
-            </span>
-            {busy === w.id ? <Loader2 className="w-4 h-4 spin text-muted" /> : <ArrowRight className="w-4 h-4 text-dim" />}
-          </button>
-        ))}
-      </div>
-      <div className="mt-5 flex gap-2 rounded-xl bg-card-2 p-3 text-[12px] text-muted">
-        <Info className="w-4 h-4 shrink-0 mt-px" />
-        Terrastra connects through Beacon (TZIP-10). Your keys stay in your wallet, and every transaction is signed there.
-      </div>
-    </Modal>
-  );
-}
+import { resolveKey, useStore } from "@/lib/store";
 
 /* ----------------------------------------------------------------- KYC -- */
 const KYC_STEPS = ["Identity check", "Accreditation and jurisdiction", "Add address to the FA2 transfer allowlist"];

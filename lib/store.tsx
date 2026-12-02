@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { fakeAddr, getCollection, getItem, hashStr, type Item } from "./data";
 
-export type WalletProvider = "Temple" | "Kukai" | "Umami" | "Beacon";
+export type WalletProvider = string; // wallet display name, e.g. "MetaMask"
 
 export interface Wallet {
   address: string;
@@ -50,7 +50,7 @@ interface Ctx extends Persisted {
   setWalletOpen(v: boolean): void;
   setCartOpen(v: boolean): void;
   setKycOpen(v: boolean): void;
-  connect(p: WalletProvider): void;
+  connect(p: WalletProvider, address?: string): void;
   disconnect(): void;
   setVerified(v: boolean): void;
   toggleCart(key: string): void;
@@ -122,8 +122,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const connect = useCallback(
-    (provider: WalletProvider) => {
-      const address = fakeAddr(hashStr(provider + Date.now()));
+    (provider: WalletProvider, addr?: string) => {
+      const address = addr ?? fakeAddr(hashStr(provider + Date.now()));
       setS((x) => ({ ...x, wallet: { address, provider, balance: 18_420.5 } }));
       setWalletOpen(false);
       toast({ title: `Connected with ${provider}`, tone: "ok" });

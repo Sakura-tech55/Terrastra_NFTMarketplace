@@ -222,8 +222,8 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <button onClick={() => store.setWalletOpen(true)} className="btn btn-primary ml-1">
-              <Wallet className="w-4 h-4" /> <span className="hidden sm:inline">Connect</span>
+            <button onClick={() => store.setWalletOpen(true)} aria-label="Connect Wallet" className="btn btn-primary ml-1">
+              <Wallet className="w-4 h-4" /> <span className="hidden sm:inline">Connect Wallet</span>
             </button>
           )}
           <button onClick={() => setMenu(!menu)} className="xl:hidden w-10 h-10 grid place-items-center rounded-full hover:bg-card-2" aria-label="Menu">

@@ -6,7 +6,8 @@ import { StoreProvider } from "@/lib/store";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Spotlight from "@/components/Spotlight";
-import { CartDrawer, CheckoutModal, KycModal, Toasts, WalletModal } from "@/components/Overlays";
+import { CartDrawer, CheckoutModal, KycModal, Toasts } from "@/components/Overlays";
+import WalletGate from "@/components/WalletGate";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CartDrawer />
           <CheckoutModal />
           <KycModal />
-          <WalletModal />
+          <WalletGate />
           <Toasts />
           <Spotlight />
         </StoreProvider>

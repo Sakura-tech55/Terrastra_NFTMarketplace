@@ -382,9 +382,112 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
+/* Connect Wallet modal: a wide rectangle with a travelling hairline border,
+   corner brackets and one icon tile per wallet (components/WalletGate.tsx) */
+@property --wg-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.wg-veil {
+  background: color-mix(in oklab, var(--bg) 70%, transparent);
+  backdrop-filter: blur(8px) saturate(120%);
+  animation: wg-fade 0.3s ease-out both;
+}
+.wg-panel {
+  padding: 1px;
+  background:
+    conic-gradient(from var(--wg-a), transparent 0 62%, color-mix(in oklab, var(--brand-2) 90%, transparent) 76%, var(--brand) 86%, transparent 96%),
+    var(--line-2);
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  animation: wg-open 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards, wg-turn 7s linear infinite;
+}
+.wg-body {
+  background:
+    radial-gradient(420px 220px at 0% 0%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 70%),
+    radial-gradient(520px 260px at 100% 100%, color-mix(in oklab, var(--brand-2) 8%, transparent), transparent 70%),
+    var(--card);
+}
+.wg-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 75%);
+}
+.wg-sweep {
+  background: linear-gradient(105deg, transparent 40%, color-mix(in oklab, var(--brand-2) 10%, transparent) 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  animation: wg-sweep 1.4s 0.25s ease-out both;
+}
+.wg-corner { position: absolute; z-index: 2; width: 14px; height: 14px; border: 0 solid var(--brand-2); pointer-events: none; }
+.wg-tl { top: -5px; left: -5px; border-top-width: 2px; border-left-width: 2px; }
+.wg-tr { top: -5px; right: -5px; border-top-width: 2px; border-right-width: 2px; }
+.wg-bl { bottom: -5px; left: -5px; border-bottom-width: 2px; border-left-width: 2px; }
+.wg-br { bottom: -5px; right: -5px; border-bottom-width: 2px; border-right-width: 2px; }
+.wg-close { transition: transform 0.25s ease, color 0.2s, border-color 0.2s; }
+.wg-close:hover { transform: rotate(90deg); border-color: var(--brand-2); }
+.wg-close:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+
+.wg-tile {
+  background: color-mix(in oklab, var(--card-2) 55%, transparent);
+  transition: border-color 0.25s, background-color 0.25s, opacity 0.25s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: wg-up 0.5s calc(0.18s + var(--i) * 0.06s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  isolation: isolate;
+}
+/* light bar on the top edge, grows from the centre in the wallet's colour */
+.wg-tile::before {
+  content: ""; position: absolute; top: -1px; left: 50%; width: 0; height: 2px; translate: -50% 0;
+  background: var(--w); box-shadow: 0 0 12px var(--w); transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* glow from below in the wallet's colour */
+.wg-tile::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(120% 80% at 50% 110%, color-mix(in oklab, var(--w) 30%, transparent), transparent 70%);
+}
+.wg-icon img { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s; }
+.wg-name { transition: color 0.25s; }
+.wg-list:hover .wg-tile:not(:hover):not([data-busy]) { opacity: 0.55; }
+.wg-tile:hover, .wg-tile:focus-visible, .wg-tile[data-busy] {
+  border-color: color-mix(in oklab, var(--w) 65%, var(--line-2));
+  background-color: color-mix(in oklab, var(--w) 7%, var(--card));
+}
+.wg-tile:hover::before, .wg-tile:focus-visible::before, .wg-tile[data-busy]::before { width: 100%; }
+.wg-tile:hover::after, .wg-tile:focus-visible::after, .wg-tile[data-busy]::after { opacity: 1; }
+.wg-tile:hover .wg-icon img, .wg-tile:focus-visible .wg-icon img {
+  transform: translateY(-4px) scale(1.08);
+  filter: drop-shadow(0 10px 18px color-mix(in oklab, var(--w) 45%, transparent));
+}
+.wg-tile:hover .wg-name, .wg-tile:focus-visible .wg-name, .wg-tile[data-busy] .wg-name { color: var(--fg); }
+.wg-tile:active { transform: scale(0.97); }
+.wg-tile:focus-visible { outline: none; }
+.wg-tile:disabled { opacity: 0.35; cursor: default; }
+/* connecting: a ring of the wallet's colour turns around the icon */
+.wg-ring { inset: -7px; border-radius: 18px; opacity: 0; }
+.wg-tile[data-busy] .wg-ring {
+  opacity: 1;
+  background: conic-gradient(from var(--wg-a), transparent 0 35%, var(--w));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 3px;
+  filter: drop-shadow(0 0 6px var(--w));
+  animation: wg-turn 0.9s linear infinite;
+}
+@keyframes wg-fade { from { opacity: 0; } }
+@keyframes wg-open {
+  from { opacity: 0; clip-path: inset(0 48% 0 48%); transform: translateY(10px); }
+  60% { opacity: 1; }
+  to { clip-path: inset(-160px); transform: none; }
+}
+@keyframes wg-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes wg-turn { to { --wg-a: 360deg; } }
+@keyframes wg-sweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .rise, .live-dot, .sheen, .tk-track, .mk-fill::after, .px-flash-up, .px-flash-down, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress { animation: none; }
+  .marquee, .rise, .live-dot, .sheen, .tk-track, .mk-fill::after, .px-flash-up, .px-flash-down, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress, .wg-veil, .wg-panel, .wg-sweep, .wg-tile { animation: none; }
   .stair-tile, .stair-tile .stair-img, .reveal-img, .nx-draw, .nx-card { transition: none; }
   .tk { overflow-x: auto; }
   .tk-copy + .tk-copy { display: none; }
+  .wg-tile, .wg-tile::before, .wg-icon img, .wg-close { transition: none; }
 }
