@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LogOut, Menu, Moon, Search, ShieldCheck, ShoppingBag, Sun, User, Wallet, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { allItems, COLLECTIONS, getCollection, shortAddr } from "@/lib/data";
-import { fmtPrice, useMarkets } from "@/lib/market";
+import { useMarkets } from "@/lib/market";
+import { LivePrice, Pct } from "./Market";
 import Artwork from "./Artwork";
 import CollectionLogo from "./CollectionLogo";
 import { Avatar, CatBadge, Tez, TezMark, Verified } from "./ui";
@@ -32,16 +33,17 @@ export function Logo() {
 }
 
 function XtzPill() {
-  const { coins, live } = useMarkets();
+  const { coins, status } = useMarkets();
   const x = coins[0];
   return (
-    <div className="hidden lg:flex items-center gap-1.5 text-[13px] text-muted num px-3 h-9 rounded-full border border-line" title={live ? "Live price from CoinGecko" : "Sample price (live data unavailable)"}>
-      <TezMark className="w-3.5 h-3.5 text-brand" /> {fmtPrice(x.price)}
-      <span className={x.change24h >= 0 ? "text-mint" : "text-rose"}>
-        {x.change24h >= 0 ? "+" : ""}
-        {x.change24h.toFixed(1)}%
-      </span>
-    </div>
+    <Link
+      href="/markets/tezos"
+      className="hidden lg:flex items-center gap-1.5 text-[13px] text-muted num px-3 h-9 rounded-full border border-line hover:border-line-2 hover:text-fg transition-colors"
+      title={status === "live" ? "Live XTZ price from Coinbase. Open markets" : "XTZ price. Open markets"}
+    >
+      <TezMark className="w-3.5 h-3.5 text-brand" /> <LivePrice v={x.q?.price} />
+      <Pct v={x.q?.change24h} className="text-[12px]" />
+    </Link>
   );
 }
 

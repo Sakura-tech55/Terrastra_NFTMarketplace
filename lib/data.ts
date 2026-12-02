@@ -14,7 +14,7 @@ export type ArtStyle =
 
 
 // Reference XTZ/USD rate for converting the mock tez prices. The home page and
-// header show the live rate from CoinGecko (see lib/market.ts).
+// header show the live rate from Coinbase (see lib/market.ts).
 export const XTZ_USD = 0.22;
 // The mock estate prices were authored at 0.92 USD per tez. Scale them so the
 // USD value of a property lot stays the same at the reference rate.

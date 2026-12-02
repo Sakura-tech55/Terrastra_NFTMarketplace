@@ -36,7 +36,7 @@ Terrastra is the trading layer that connects RedSwan's existing products. One Te
 - **Create.** A 4-step wizard for minting artwork, launching game assets or tokenizing a property (SPV details, valuation, units, yield, then issuer review).
 - **Portfolio.** A profile page with portfolio value, estimated annual rent, and collected, created, offers, favourites and watchlist tabs.
 - **Self-custodial wallets.** Temple, Kukai, Umami and any Beacon-compatible wallet.
-- **Live token prices.** The home page shows XTZ, BTC, ETH and other major tokens in a one-line ticker, with a price chart (24H, 7D, 30D, 90D). Click a token in the ticker to chart it.
+- **Live token prices.** Prices stream in real time. A ticker under the header flows left to right; hovering pauses it and enlarges the token. Clicking a token opens the **Markets** page: a large chart of the selected network (past hour, day, month or year) on the left and every network, with live price, 24h change and 24h range, on the right.
 - **Light and dark themes**, with keyboard search (`/`).
 
 ## Run the demo
@@ -59,7 +59,7 @@ npm run build && npm start
 5. **Drops.** Mint dice skins, or set a reminder for an upcoming drop.
 6. **Create.** Choose "Property interest" to see the tokenization form.
 
-The home page starts with the live token ticker and price chart. Hover the NFT tiles on the right to enlarge them and bring them into full colour.
+The home page starts with the live token ticker and price chart. Click a token in the ticker to open its full chart. Hover the NFT tiles on the right to enlarge them and bring them into full colour.
 
 Wallets and transactions are simulated. Demo state (wallet, cart, purchases, offers, watchlist) is kept in the browser's `localStorage`; clear site data to reset it.
 
@@ -71,20 +71,24 @@ app/
   explore/                    Collections table and items grid
   collection/[slug]/          Collection page (items, activity, analytics, about)
   item/[slug]/[id]/           Item detail, offers, listing
+  markets/[coin]/             Live chart for one network, with all networks listed
   drops/  create/  profile/
   icon.png  apple-icon.png    Browser tab and home-screen icons
 components/
   Header.tsx  Footer.tsx      Navigation, search, theme toggle, wallet menu
   Cards.tsx                   Item and collection cards
   Overlays.tsx                Wallet, verification, cart, checkout, toasts
-  home/                       Hero: token ticker, price chart, sheen headline, NFT staircase
+  Market.tsx                  Token ticker, price chart, live price
+  MarketsView.tsx             Markets page
+  home/                       Sheen headline, NFT staircase, ecosystem diagram
   Artwork.tsx                 Token image (online photo, generated SVG fallback)
   CollectionLogo.tsx          Monogram collection logos
   ActivityTable.tsx  ui.tsx   Charts, tez mark, modal, countdown and other primitives
 lib/
   data.ts                     Mock collections, items, drops and market data
   photos.ts                   NFT photo ids (one per token, banner and drop)
-  market.ts                   Live token prices and charts (CoinGecko)
+  coins.ts                    Token list and price formatting
+  market.ts                   Live price feed and chart history (Coinbase)
   store.tsx                   Client state: wallet, cart, verification, ownership, offers
 public/brand/                 Terrastra logo, mark and wordmark
 ```
@@ -106,7 +110,8 @@ The project ships no NFT images and stores no price data. Both load from the int
 | What | Source | Where to change it |
 |---|---|---|
 | NFT images | Unsplash photos (free licence), loaded from `images.unsplash.com` at the size each view needs | `NFT_PHOTOS` in `lib/photos.ts` |
-| Token prices and chart | CoinGecko public API, cached in the browser for 90 seconds (prices) and 10 minutes (charts) | `lib/market.ts` |
+| Token prices | Coinbase Exchange public WebSocket (no API key). One connection carries every token; the screen updates at most once a second, and the connection closes while the tab is hidden | `lib/market.ts`, token list in `lib/coins.ts` |
+| Price charts | Coinbase Exchange public candles, cached per range (1 minute to 6 hours). The live price extends the newest candle | `lib/market.ts` |
 
 Every token, collection banner and drop has its own photo, and no image is used twice. Collection logos are generated monograms, so they never repeat a token image. After changing `lib/photos.ts`, run `npm run check:photos` to confirm there are no duplicates.
 

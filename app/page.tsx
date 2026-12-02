@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, ShieldCheck, Timer } from "lucide-react";
 import Artwork from "@/components/Artwork";
 import CollectionLogo from "@/components/CollectionLogo";
 import { ItemCard } from "@/components/Cards";
-import { PriceChart, TokenTicker } from "@/components/home/Market";
+import { HeroChart, TokenTicker } from "@/components/Market";
 import SheenHeadline from "@/components/home/SheenHeadline";
 import Nexus from "@/components/home/Nexus";
 import Staircase, { stairTiles } from "@/components/home/Staircase";
@@ -31,11 +31,10 @@ export default function Home() {
 
 /* ------------------------------------------------------------- First view */
 function Hero() {
-  const [coin, setCoin] = useState("tezos");
   return (
     <section className="relative overflow-hidden fv-bg">
       <div aria-hidden className="absolute inset-0 fv-lines pointer-events-none" />
-      <TokenTicker selected={coin} onSelect={setCoin} />
+      <TokenTicker />
       <div className="relative mx-auto max-w-[1480px] px-4 sm:px-6 pt-8 sm:pt-9 pb-14 grid lg:grid-cols-2 gap-12 xl:gap-16 items-center">
         <div className="min-w-0 rise">
           <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted">
@@ -57,7 +56,7 @@ function Hero() {
             </Link>
           </div>
           <div className="mt-7">
-            <PriceChart coinId={coin} />
+            <HeroChart />
           </div>
         </div>
         <div className="min-w-0 lg:pl-4">

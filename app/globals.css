@@ -225,6 +225,24 @@ body {
 .group:hover .reveal-img, .group:focus-visible .reveal-img { filter: none; transform: scale(1.04); }
 @media (hover: none) { .reveal-img { filter: none; } }
 
+/* Token ticker: flows left to right; hover or focus pauses it and lifts the token */
+.tk-track { animation: tk-flow 48s linear infinite; will-change: transform; }
+.tk:hover .tk-track, .tk:focus-within .tk-track { animation-play-state: paused; }
+@keyframes tk-flow { from { transform: translateX(-33.3333%); } to { transform: translateX(0); } }
+.tk-item { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s, box-shadow 0.35s; }
+.tk-item:hover, .tk-item:focus-visible {
+  transform: scale(1.1);
+  position: relative;
+  z-index: 1;
+  background: var(--card-2);
+  box-shadow: 0 0 0 1px var(--line-2), 0 8px 24px -10px color-mix(in oklab, var(--brand) 60%, transparent);
+}
+/* Prices flash when they move */
+.px-flash-up { animation: px-up 0.9s ease-out; }
+.px-flash-down { animation: px-down 0.9s ease-out; }
+@keyframes px-up { from { color: var(--mint); text-shadow: 0 0 12px color-mix(in oklab, var(--mint) 60%, transparent); } }
+@keyframes px-down { from { color: var(--rose); text-shadow: 0 0 12px color-mix(in oklab, var(--rose) 60%, transparent); } }
+
 /* Ecosystem constellation (home): hub, worlds, bridges */
 @property --nx-a {
   syntax: "<angle>";
@@ -334,6 +352,8 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .rise, .live-dot, .sheen, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress { animation: none; }
+  .marquee, .rise, .live-dot, .sheen, .tk-track, .px-flash-up, .px-flash-down, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress { animation: none; }
   .stair-tile, .stair-tile .stair-img, .reveal-img, .nx-draw, .nx-card { transition: none; }
+  .tk { overflow-x: auto; }
+  .tk-copy + .tk-copy { display: none; }
 }

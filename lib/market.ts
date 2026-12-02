@@ -1,190 +1,273 @@
 "use client";
 
-// Live token prices from the public CoinGecko API (no key, CORS enabled).
-// Requests are shared between components and cached per page load. If the API
-// is unreachable or rate-limited, deterministic sample data is shown instead and
-// flagged with `live: false`.
+// Live token prices, kept deliberately light:
+// - One WebSocket to the public Coinbase Exchange feed (no API key) carries
+//   every token. It is shared by all components, opened on first use, closed
+//   while the tab is hidden and shortly after the last component unmounts.
+// - Ticks arrive many times a second; React is notified at most once a second.
+// - Chart history comes from the public candles endpoint, cached per range.
+//   The live price extends the newest candle, so charts move in real time.
+// If the feed cannot be reached, sample prices are shown and flagged.
 
-import { useEffect, useState } from "react";
-import { mulberry32, hashStr } from "./data";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { COINS, coinById, type CoinMeta } from "./coins";
+import { hashStr, mulberry32 } from "./data";
 
-export interface Coin {
-  id: string;
-  symbol: string;
-  name: string;
+export { COINS, coinById, fmtCompactUsd, fmtPrice } from "./coins";
+
+const WS_URL = "wss://ws-feed.exchange.coinbase.com";
+const REST = "https://api.exchange.coinbase.com";
+// "ticker" streams every trade. "ticker_batch" sends one update per token every
+// 5 seconds and cuts traffic by about 90% if real-time is ever not needed.
+const CHANNEL = "ticker";
+const FLUSH_MS = 1000;
+const OFFLINE_AFTER_MS = 9000;
+const IDLE_CLOSE_MS = 15000;
+
+export interface Quote {
   price: number;
-  change24h: number;
-  spark: number[]; // 7 days, hourly
+  open24h: number;
+  high24h: number;
+  low24h: number;
+  vol24h: number; // in token units
+  change24h: number; // percent
+}
+export type Coin = CoinMeta & { q: Quote | null };
+export type FeedStatus = "connecting" | "live" | "offline";
+type Snapshot = { coins: Coin[]; status: FeedStatus };
+
+/* ---------------------------------------------------------------- feed -- */
+const byProduct = new Map(COINS.map((c) => [c.product, c.id]));
+const quotes: Record<string, Quote> = {};
+const listeners = new Set<() => void>();
+let status: FeedStatus = "connecting";
+let snapshot: Snapshot = { coins: COINS.map((c) => ({ ...c, q: null })), status };
+const SERVER_SNAPSHOT = snapshot;
+
+let ws: WebSocket | null = null;
+let dirty = false;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let offlineTimer: ReturnType<typeof setTimeout> | null = null;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+let retries = 0;
+
+const SAMPLE: Record<string, Quote> = Object.fromEntries(
+  COINS.map((c) => [c.id, { price: c.sample, open24h: c.sample, high24h: c.sample * 1.012, low24h: c.sample * 0.988, vol24h: 0, change24h: 0 }]),
+);
+
+function publish() {
+  const src = status === "offline" && !Object.keys(quotes).length ? SAMPLE : quotes;
+  snapshot = { coins: COINS.map((c) => ({ ...c, q: src[c.id] ?? null })), status };
+  listeners.forEach((l) => l());
 }
 
-export const COINS: { id: string; symbol: string; name: string; sample: number }[] = [
-  { id: "tezos", symbol: "XTZ", name: "Tezos", sample: 0.225 },
-  { id: "bitcoin", symbol: "BTC", name: "Bitcoin", sample: 59600 },
-  { id: "ethereum", symbol: "ETH", name: "Ethereum", sample: 1660 },
-  { id: "solana", symbol: "SOL", name: "Solana", sample: 72 },
-  { id: "binancecoin", symbol: "BNB", name: "BNB", sample: 565 },
-  { id: "ripple", symbol: "XRP", name: "XRP", sample: 0.94 },
-  { id: "cardano", symbol: "ADA", name: "Cardano", sample: 0.147 },
-  { id: "tether", symbol: "USDT", name: "Tether", sample: 1 },
+function scheduleFlush() {
+  dirty = true;
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    if (dirty) {
+      dirty = false;
+      publish();
+    }
+  }, FLUSH_MS);
+}
+
+function setStatus(s: FeedStatus) {
+  if (status === s) return;
+  status = s;
+  publish();
+}
+
+function open() {
+  if (ws || typeof window === "undefined" || document.hidden) return;
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  const sock = new WebSocket(WS_URL);
+  ws = sock;
+  offlineTimer ??= setTimeout(() => setStatus("offline"), OFFLINE_AFTER_MS);
+  sock.onopen = () => sock.send(JSON.stringify({ type: "subscribe", product_ids: COINS.map((c) => c.product), channels: [CHANNEL] }));
+  sock.onmessage = (e) => {
+    const d = JSON.parse(e.data as string);
+    if (d.type !== "ticker") return;
+    const id = byProduct.get(d.product_id);
+    if (!id) return;
+    const price = +d.price;
+    const open24h = +d.open_24h;
+    quotes[id] = { price, open24h, high24h: +d.high_24h, low24h: +d.low_24h, vol24h: +d.volume_24h, change24h: open24h ? ((price - open24h) / open24h) * 100 : 0 };
+    retries = 0;
+    if (offlineTimer) clearTimeout(offlineTimer);
+    offlineTimer = null;
+    if (status !== "live") {
+      status = "live";
+      publish();
+    } else scheduleFlush();
+  };
+  sock.onclose = () => {
+    if (ws !== sock) return;
+    ws = null;
+    if (!listeners.size || document.hidden) return;
+    retries++;
+    retryTimer = setTimeout(open, Math.min(30000, 1000 * 2 ** Math.min(retries, 5)));
+  };
+  sock.onerror = () => sock.close();
+}
+
+function close() {
+  const sock = ws;
+  ws = null;
+  sock?.close();
+  [retryTimer, offlineTimer].forEach((t) => t && clearTimeout(t));
+  retryTimer = offlineTimer = null;
+}
+
+let visBound = false;
+function onVisibility() {
+  if (document.hidden) close();
+  else if (listeners.size) open();
+}
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = null;
+  if (!visBound) {
+    document.addEventListener("visibilitychange", onVisibility);
+    visBound = true;
+  }
+  open();
+  return () => {
+    listeners.delete(fn);
+    if (!listeners.size) idleTimer = setTimeout(close, IDLE_CLOSE_MS);
+  };
+}
+
+/** Every token with its live quote (null until the first tick arrives). */
+export function useMarkets(): Snapshot {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => SERVER_SNAPSHOT,
+  );
+}
+
+/* -------------------------------------------------------------- history -- */
+export type Range = "1H" | "1D" | "1M" | "1Y";
+export const RANGES: { k: Range; label: string; title: string; gran: number; span: number; ttl: number }[] = [
+  { k: "1H", label: "1H", title: "Past hour", gran: 60, span: 3600e3, ttl: 60e3 },
+  { k: "1D", label: "1D", title: "Past day", gran: 300, span: 86400e3, ttl: 5 * 60e3 },
+  { k: "1M", label: "1M", title: "Past month", gran: 21600, span: 30 * 86400e3, ttl: 30 * 60e3 },
+  { k: "1Y", label: "1Y", title: "Past year", gran: 86400, span: 365 * 86400e3, ttl: 6 * 3600e3 },
 ];
+export const rangeOf = (k: Range) => RANGES.find((r) => r.k === k)!;
 
-const API = "https://api.coingecko.com/api/v3";
-const REFRESH_MS = 90_000;
-const CHART_TTL_MS = 10 * 60_000;
+type Pt = [number, number];
+const memo = new Map<string, { at: number; pts: Pt[] }>();
+const inflight = new Map<string, Promise<Pt[]>>();
 
-// Short-lived per-tab cache, so reloads and page changes do not spend the
-// public API's rate limit. Storage can be unavailable; then we just refetch.
-function readCache<T>(key: string, ttl: number): T | null {
+function readCache(key: string, ttl: number): Pt[] | null {
+  const m = memo.get(key);
+  if (m && Date.now() - m.at < ttl) return m.pts;
   try {
-    const raw = sessionStorage.getItem(key);
+    const raw = sessionStorage.getItem("terrastra.h." + key);
     if (!raw) return null;
-    const { at, v } = JSON.parse(raw) as { at: number; v: T };
-    return Date.now() - at < ttl ? v : null;
+    const v = JSON.parse(raw) as { at: number; pts: Pt[] };
+    if (Date.now() - v.at >= ttl) return null;
+    memo.set(key, v);
+    return v.pts;
   } catch {
     return null;
   }
 }
-function writeCache(key: string, v: unknown) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), v }));
-  } catch {
-    /* ignore */
+
+async function fetchHistory(coin: CoinMeta, r: (typeof RANGES)[number]): Promise<Pt[]> {
+  const end = Date.now();
+  const step = r.gran * 1000;
+  const chunk = 300 * step; // Coinbase returns at most 300 candles per request
+  const reqs: Promise<number[][]>[] = [];
+  for (let to = end; to > end - r.span; to -= chunk) {
+    const from = Math.max(end - r.span, to - chunk);
+    const url = `${REST}/products/${coin.product}/candles?granularity=${r.gran}&start=${new Date(from).toISOString()}&end=${new Date(to).toISOString()}`;
+    reqs.push(fetch(url).then((res) => (res.ok ? res.json() : Promise.reject(res.status))));
   }
+  const seen = new Set<number>();
+  const pts: Pt[] = [];
+  for (const rows of await Promise.all(reqs))
+    for (const [t, , , , close] of rows)
+      if (!seen.has(t)) {
+        seen.add(t);
+        pts.push([t * 1000, close]);
+      }
+  if (pts.length < 2) throw new Error("empty");
+  return pts.sort((a, b) => a[0] - b[0]);
 }
 
-/* ------------------------------------------------------------- samples -- */
-function sampleSeries(seed: number, n: number, end: number, vol: number) {
-  const r = mulberry32(seed);
-  const out = new Array<number>(n);
-  let v = end;
+function sampleHistory(coin: CoinMeta, r: (typeof RANGES)[number]): Pt[] {
+  const n = Math.min(300, Math.round(r.span / (r.gran * 1000)));
+  const rnd = mulberry32(hashStr(coin.id + r.k));
+  const vol = coin.id === "tether" ? 0.0006 : 0.01;
+  const end = Date.now();
+  const out: Pt[] = [];
+  let v = coin.sample;
   for (let i = n - 1; i >= 0; i--) {
-    out[i] = v;
-    v = v * (1 + (r() - 0.5) * vol);
+    out[i] = [end - (r.span * (n - 1 - i)) / (n - 1), v];
+    v *= 1 + (rnd() - 0.5) * vol;
   }
   return out;
 }
 
-const SAMPLE_COINS: Coin[] = COINS.map((c) => {
-  const vol = c.id === "tether" ? 0.0008 : 0.018;
-  const spark = sampleSeries(hashStr(c.id), 168, c.sample, vol);
-  return { id: c.id, symbol: c.symbol, name: c.name, price: c.sample, change24h: +(((spark[167] / spark[143]) - 1) * 100).toFixed(2), spark };
-});
+/**
+ * Price history for one token over the given range, with the live price
+ * written into the newest candle. Empty until loaded (also on the server).
+ */
+export function useSeries(coinId: string, range: Range, price: number | undefined) {
+  const coin = coinById(coinId) ?? COINS[0];
+  const r = rangeOf(range);
+  const key = `${coin.id}:${range}`;
+  const [state, setState] = useState<{ key: string; pts: Pt[]; live: boolean }>({ key: "", pts: [], live: false });
 
-/* ------------------------------------------------------------ markets -- */
-type MarketState = { coins: Coin[]; live: boolean; updatedAt: number | null };
-let market: MarketState = { coins: SAMPLE_COINS, live: false, updatedAt: null };
-let inflight: Promise<void> | null = null;
-const listeners = new Set<(s: MarketState) => void>();
-
-async function loadMarkets() {
-  const cached = readCache<Coin[]>("terrastra.markets", REFRESH_MS);
-  if (cached) {
-    market = { coins: cached, live: true, updatedAt: Date.now() };
-    listeners.forEach((l) => l(market));
-    return;
-  }
-  const ids = COINS.map((c) => c.id).join(",");
-  const res = await fetch(`${API}/coins/markets?vs_currency=usd&ids=${ids}&sparkline=true&price_change_percentage=24h`);
-  if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
-  const rows: { id: string; current_price: number; price_change_percentage_24h: number | null; sparkline_in_7d?: { price: number[] } }[] = await res.json();
-  const coins = COINS.map((c) => {
-    const row = rows.find((x) => x.id === c.id);
-    const fallback = SAMPLE_COINS.find((x) => x.id === c.id)!;
-    if (!row) return fallback;
-    return {
-      id: c.id,
-      symbol: c.symbol,
-      name: c.name,
-      price: row.current_price,
-      change24h: row.price_change_percentage_24h ?? 0,
-      spark: row.sparkline_in_7d?.price?.length ? row.sparkline_in_7d.price : fallback.spark,
-    };
-  });
-  market = { coins, live: true, updatedAt: Date.now() };
-  writeCache("terrastra.markets", coins);
-  listeners.forEach((l) => l(market));
-}
-
-function refresh() {
-  if (inflight) return inflight;
-  inflight = loadMarkets()
-    .catch(() => {
-      /* keep the previous (or sample) data */
-    })
-    .finally(() => {
-      inflight = null;
-    });
-  return inflight;
-}
-
-/** Live prices for the ticker and header. Starts with sample data (identical on server and client). */
-export function useMarkets() {
-  const [state, setState] = useState<MarketState>({ coins: SAMPLE_COINS, live: false, updatedAt: null });
-  useEffect(() => {
-    listeners.add(setState);
-    if (market.live) setState(market);
-    if (!market.updatedAt || Date.now() - market.updatedAt > REFRESH_MS) refresh();
-    const t = setInterval(() => {
-      if (!document.hidden) refresh();
-    }, REFRESH_MS);
-    return () => {
-      listeners.delete(setState);
-      clearInterval(t);
-    };
-  }, []);
-  return state;
-}
-
-/* -------------------------------------------------------------- charts -- */
-export type Range = "1" | "7" | "30" | "90";
-type ChartState = { points: [number, number][]; live: boolean; loading: boolean };
-const chartCache = new Map<string, [number, number][]>();
-
-function sampleChart(id: string, days: Range): [number, number][] {
-  const coin = COINS.find((c) => c.id === id)!;
-  const n = days === "1" ? 96 : days === "7" ? 168 : days === "30" ? 180 : 90;
-  const span = +days * 86_400_000;
-  const vol = id === "tether" ? 0.0006 : days === "1" ? 0.006 : 0.022;
-  // Fixed end time so server and client render the same sample.
-  const end = Date.UTC(2026, 11, 2, 12);
-  const s = sampleSeries(hashStr(id + days), n, coin.sample, vol);
-  return s.map((v, i) => [end - span + (span * i) / (n - 1), v]);
-}
-
-/** Price history for one coin over 1, 7, 30 or 90 days. */
-export function useChart(id: string, days: Range) {
-  const key = `${id}:${days}`;
-  const [state, setState] = useState<ChartState>(() => ({ points: sampleChart(id, days), live: false, loading: true }));
   useEffect(() => {
     let off = false;
-    const cached = chartCache.get(key) ?? readCache<[number, number][]>(`terrastra.chart.${key}`, CHART_TTL_MS);
+    const cached = readCache(key, r.ttl);
     if (cached) {
-      chartCache.set(key, cached);
-      setState({ points: cached, live: true, loading: false });
+      setState({ key, pts: cached, live: true });
       return;
     }
-    setState((s) => ({ ...s, loading: true }));
-    fetch(`${API}/coins/${id}/market_chart?vs_currency=usd&days=${days}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { prices: [number, number][] }) => {
-        if (!d.prices?.length) throw new Error("empty");
-        chartCache.set(key, d.prices);
-        writeCache(`terrastra.chart.${key}`, d.prices);
-        if (!off) setState({ points: d.prices, live: true, loading: false });
-      })
-      .catch(() => {
-        if (!off) setState({ points: sampleChart(id, days), live: false, loading: false });
-      });
+    let p = inflight.get(key);
+    if (!p) {
+      p = fetchHistory(coin, r).finally(() => inflight.delete(key));
+      inflight.set(key, p);
+    }
+    p.then((pts) => {
+      const v = { at: Date.now(), pts };
+      memo.set(key, v);
+      try {
+        sessionStorage.setItem("terrastra.h." + key, JSON.stringify(v));
+      } catch {
+        /* storage full or blocked */
+      }
+      if (!off) setState({ key, pts, live: true });
+    }).catch(() => {
+      if (!off) setState({ key, pts: sampleHistory(coin, r), live: false });
+    });
     return () => {
       off = true;
     };
-  }, [key, id, days]);
-  return state;
-}
+  }, [key, coin, r]);
 
-/* ----------------------------------------------------------- formatting -- */
-export function fmtPrice(v: number) {
-  if (v >= 1000) return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 0 });
-  if (v >= 1) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const loading = state.key !== key;
+  const pts = useMemo(() => {
+    if (loading || !state.pts.length || price == null || !state.live) return loading ? [] : state.pts;
+    const step = r.gran * 1000;
+    const now = Date.now();
+    const bucket = Math.floor(now / step) * step;
+    const out = state.pts.filter((p) => p[0] >= now - r.span - step);
+    const last = out[out.length - 1];
+    if (bucket > last[0]) out.push([bucket, price]);
+    else out[out.length - 1] = [last[0], price];
+    return out;
+  }, [state, price, loading, r]);
+
+  return { pts, live: state.live, loading };
 }
