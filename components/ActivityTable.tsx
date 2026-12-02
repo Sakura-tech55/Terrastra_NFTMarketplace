@@ -66,7 +66,7 @@ export default function ActivityTable({ slug, itemId }: { slug?: string; itemId?
                     <td>
                       <Link href={`/item/${a.slug}/${a.itemId}`} className="flex items-center gap-2.5 hover:underline underline-offset-4">
                         <span className="w-8 h-8 rounded-lg overflow-hidden">
-                          {it && <Artwork w={48} style={c.style} seed={it.seed} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />}
+                          {it && <Artwork w={48} style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />}
                         </span>
                         {it?.name ?? `#${a.itemId}`}
                       </Link>

@@ -122,7 +122,7 @@ export default function ProfilePage() {
                   return (
                     <Link key={i} href={`/item/${r.it.slug}/${r.it.id}`} className="flex items-center gap-4 p-4 hover:bg-card-2">
                       <span className="w-12 h-12 rounded-lg overflow-hidden shrink-0">
-                        <Artwork w={56} style={r.c.style} seed={r.it.seed} palette={r.c.palette} hint={r.it.traits[0]?.value} className="w-full h-full" />
+                        <Artwork w={56} style={r.c.style} seed={r.it.seed} photo={r.it.photo} palette={r.c.palette} hint={r.it.traits[0]?.value} className="w-full h-full" />
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block font-medium truncate">{r.it.name}</span>

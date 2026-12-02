@@ -5,6 +5,7 @@ import { notFound, useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Building2, ChevronDown, Copy, Gamepad2, Globe, LayoutGrid, Rows3, Search, ShieldCheck, ShoppingCart, Star, Zap } from "lucide-react";
 import Artwork from "@/components/Artwork";
+import CollectionLogo from "@/components/CollectionLogo";
 import { ItemCard } from "@/components/Cards";
 import ActivityTable from "@/components/ActivityTable";
 import { AreaChart, Avatar, Bars, CatBadge, Empty, Stat, Tez, Verified } from "@/components/ui";
@@ -25,14 +26,14 @@ export default function CollectionPage() {
     <div>
       {/* banner */}
       <div className="relative h-56 sm:h-72 overflow-hidden">
-        <Artwork w={800} style={c.style} seed={c.slug.length * 131 + 9} palette={c.palette} className="absolute inset-0 w-full h-full" />
+        <Artwork w={800} style={c.style} seed={c.slug.length * 131 + 9} photo={c.cover} palette={c.palette} className="absolute inset-0 w-full h-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
       </div>
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 -mt-24 relative">
         <div className="flex flex-col lg:flex-row lg:items-end gap-6 justify-between">
           <div className="flex items-end gap-5">
             <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden ring-4 ring-bg shadow-2xl shrink-0">
-              <Artwork w={128} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="w-full h-full" />
+              <CollectionLogo c={c} className="w-full h-full" />
             </div>
             <div className="pb-1 min-w-0">
               <div className="flex items-center gap-2 mb-2">

@@ -5,6 +5,7 @@ import { notFound, useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Building2, Check, Clock, Eye, FileText, Gamepad2, Heart, Maximize2, Plus, Share2, ShieldCheck, Tag, X } from "lucide-react";
 import Artwork from "@/components/Artwork";
+import CollectionLogo from "@/components/CollectionLogo";
 import ActivityTable from "@/components/ActivityTable";
 import { ItemCard, OwnerChip } from "@/components/Cards";
 import { AreaChart, CatBadge, Modal, Tez, Verified } from "@/components/ui";
@@ -34,7 +35,7 @@ export default function ItemPage() {
     ...(it.topOffer ? [0.0, 0.03, 0.06, 0.1].map((d, i) => ({ amount: +(it.topOffer! * (1 - d)).toFixed(2), from: `${shortAddr(c.creatorAddr)}${i}`, exp: `${2 + i * 2} days`, mine: false })) : []),
   ];
 
-  const media = <Artwork w={720} style={c.style} seed={it.seed} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />;
+  const media = <Artwork w={720} style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />;
 
   return (
     <div className="mx-auto max-w-[1480px] px-4 sm:px-6 pt-8">
@@ -78,7 +79,7 @@ export default function ItemPage() {
         <div className="min-w-0">
           <Link href={`/collection/${slug}`} className="inline-flex items-center gap-2 text-sm text-muted hover:text-fg">
             <span className="w-6 h-6 rounded-md overflow-hidden">
-              <Artwork w={40} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="w-full h-full" />
+              <CollectionLogo c={c} className="w-full h-full" />
             </span>
             {c.name} {c.verified && <Verified className="w-4 h-4" />}
           </Link>

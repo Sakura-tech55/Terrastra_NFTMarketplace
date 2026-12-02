@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, ShieldCheck, Timer } from "lucide-react";
 import Artwork from "@/components/Artwork";
+import CollectionLogo from "@/components/CollectionLogo";
 import { ItemCard } from "@/components/Cards";
 import { PriceChart, TokenTicker } from "@/components/home/Market";
 import SheenHeadline from "@/components/home/SheenHeadline";
-import Staircase from "@/components/home/Staircase";
+import Staircase, { stairTiles } from "@/components/home/Staircase";
 import { CatBadge, Change, Countdown, Sparkline, Tez, Verified } from "@/components/ui";
-import { CATEGORY_META, COLLECTIONS, DROPS, fmtNum, fmtUsd, getCollection, getItems, tezToUsd, timeframeMult, type Category } from "@/lib/data";
+import { CATEGORY_META, COLLECTIONS, DROPS, WORLD_PHOTOS, fmtNum, fmtUsd, getCollection, getItems, tezToUsd, timeframeMult, type Category } from "@/lib/data";
 
 export default function Home() {
   return (
@@ -88,7 +89,7 @@ function Worlds() {
               href={`/explore?cat=${w.cat}`}
               className="group relative overflow-hidden rounded-2xl border border-line h-[280px] md:h-auto md:flex-1 md:hover:flex-[1.9] transition-[flex-grow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
             >
-              <Artwork w={900} style={c.style} seed={c.slug.length * 131 + 9} palette={c.palette} className="reveal-img absolute inset-0 w-full h-full" />
+              <Artwork w={900} style={c.style} seed={c.slug.length * 131 + 9} photo={WORLD_PHOTOS[w.cat]} palette={c.palette} className="reveal-img absolute inset-0 w-full h-full" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                 <div className="text-[11px] uppercase tracking-[0.2em] text-white/60">{CATEGORY_META[w.cat].label}</div>
@@ -170,7 +171,7 @@ function Trending() {
             <span className="num text-dim">{String(k + 1).padStart(2, "0")}</span>
             <span className="flex items-center gap-3.5 min-w-0">
               <span className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-                <Artwork w={56} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="reveal-img w-full h-full" />
+                <CollectionLogo c={c} className="reveal-img w-full h-full" />
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 font-semibold truncate">
@@ -219,7 +220,7 @@ function PropertySpotlight() {
         <Head kicker="Real estate · with TERRACITY" title={<>Own a share of the <em className="font-serif-i text-brand-2">skyline</em></>} href="/explore?cat=estate" cta="All properties" />
         <div className="grid lg:grid-cols-[1.35fr_1fr] gap-6">
           <Link href={`/collection/${c.slug}`} className="group relative rounded-2xl overflow-hidden border border-line min-h-[340px] lg:min-h-[460px]">
-            <Artwork key={c.slug} w={1000} style={c.style} seed={c.slug.length * 131 + 9} palette={c.palette} className="absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-1000" />
+            <Artwork key={c.slug} w={1000} style={c.style} seed={c.slug.length * 131 + 9} photo={c.cover} palette={c.palette} className="absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-1000" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
             <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur px-3 h-8 text-[12px] text-white">
               <ShieldCheck className="w-3.5 h-3.5 text-mint" /> SPV verified · KYC-gated transfers
@@ -264,9 +265,9 @@ function PropertySpotlight() {
                   key={p.slug}
                   onClick={() => setSel(p.slug)}
                   aria-pressed={p.slug === sel}
-                  className={`group relative rounded-xl overflow-hidden border text-left min-h-[92px] transition-colors ${p.slug === sel ? "border-brand" : "border-line hover:border-line-2"}`}
+                  className={`group relative rounded-xl overflow-hidden border text-left min-h-[92px] last:odd:col-span-2 transition-colors ${p.slug === sel ? "border-brand" : "border-line hover:border-line-2"}`}
                 >
-                  <Artwork w={240} style={p.style} seed={p.slug.length * 997} palette={p.palette} className={`absolute inset-0 w-full h-full ${p.slug === sel ? "" : "reveal-img"}`} />
+                  <Artwork w={300} style={p.style} seed={p.slug.length * 997} photo={getItems(p.slug)[0].photo} palette={p.palette} className={`absolute inset-0 w-full h-full ${p.slug === sel ? "" : "reveal-img"}`} />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 to-black/10" />
                   <span className="absolute left-3 bottom-2.5 right-3 text-white">
                     <span className="block text-[13px] font-semibold truncate">{p.name}</span>
@@ -293,9 +294,19 @@ function Fact({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
+/** First listed tokens of each collection, skipping any already on the stair. */
+function homePicks(spec: [string, number][]) {
+  const onStair = new Set(stairTiles().map((t) => t.it.key));
+  return spec.flatMap(([slug, n]) =>
+    getItems(slug)
+      .filter((x) => x.price != null && !onStair.has(x.key))
+      .slice(0, n),
+  );
+}
+
 /* ---------------------------------------------------------------- Playable */
 function Playable() {
-  const items = useMemo(() => ["liquen-dice-forge", "grandmaster-sets", "arena-boards", "arena-season-01"].flatMap((s) => getItems(s).filter((x) => x.price != null).slice(0, 2)), []);
+  const items = useMemo(() => homePicks([["arena-avatars", 2], ["liquen-dice-forge", 2], ["grandmaster-sets", 2], ["arena-boards", 1], ["arena-season-01", 1]]), []);
   return (
     <section className="mx-auto max-w-[1480px] px-4 sm:px-6 mt-28 grid lg:grid-cols-[minmax(0,340px)_1fr] gap-10 items-start">
       <div className="lg:sticky lg:top-24">
@@ -305,7 +316,7 @@ function Playable() {
           <span className="font-script text-5xl sm:text-6xl font-normal text-violet block -mt-1 pr-4">played there.</span>
         </h2>
         <p className="text-muted mt-4 text-sm leading-relaxed">
-          Dice, boards, chess sets and season passes are tokens in your wallet. Liquen Arena reads them when you sign in with the same Tezos address, so a purchase shows up in your next match.
+          Avatars, dice, boards, chess sets and season passes are tokens in your wallet. Liquen Arena reads them when you sign in with the same Tezos address, so a purchase shows up in your next match.
         </p>
         <a href="https://backgammon-iota-gules.vercel.app/" target="_blank" rel="noreferrer" className="btn btn-ghost mt-6">
           Open Liquen Arena <ArrowUpRight className="w-4 h-4" />
@@ -322,7 +333,7 @@ function Playable() {
 
 /* ----------------------------------------------------------------- Gallery */
 function Gallery() {
-  const items = useMemo(() => ["chromatic-strata", "flowfield-atlas", "solar-liturgy", "bauhaus-tez"].flatMap((s) => getItems(s).filter((x) => x.price != null).slice(0, 2)), []);
+  const items = useMemo(() => homePicks([["glass-bodies", 1], ["concrete-light", 1], ["solar-liturgy", 1], ["bauhaus-tez", 1], ["flowfield-atlas", 1]]), []);
   const [lead, ...rest] = items;
   const lc = getCollection(lead.slug)!;
   return (
@@ -330,7 +341,7 @@ function Gallery() {
       <Head kicker="Art · TZIP-21 provenance" title={<>Fresh on the <em className="font-serif-i text-brand-2">wall</em></>} href="/explore?cat=art" cta="All art" />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Link href={`/item/${lead.slug}/${lead.id}`} className="group relative col-span-2 row-span-2 rounded-2xl overflow-hidden border border-line min-h-[360px]">
-          <Artwork w={900} style={lc.style} seed={lead.seed} palette={lc.palette} className="absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-1000" />
+          <Artwork w={900} style={lc.style} seed={lead.seed} photo={lead.photo} palette={lc.palette} className="absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-1000" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-4 text-white">
             <div className="min-w-0">
@@ -367,7 +378,7 @@ function DropsRail() {
           return (
             <Link key={d.name} href="/drops" className="group snap-start shrink-0 w-[290px] sm:w-[330px] rounded-2xl overflow-hidden border border-line bg-card hover:border-line-2 transition-colors">
               <div className="relative aspect-[4/3] overflow-hidden">
-                <Artwork w={340} style={d.style} seed={d.name.length * 7919} palette={d.palette} className="reveal-img w-full h-full" />
+                <Artwork w={340} style={d.style} seed={d.name.length * 7919} photo={d.photo} palette={d.palette} className="reveal-img w-full h-full" />
                 <span className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-[12px] font-medium backdrop-blur ${live ? "bg-brand text-brand-ink" : "bg-black/55 text-white"}`}>
                   {live ? (
                     <>

@@ -6,24 +6,31 @@ import { Tez } from "@/components/ui";
 import { CATEGORY_META, getCollection, getItems, tezToUsd, fmtUsd } from "@/lib/data";
 
 // Bottom-left to top-right. One line of use case per tile.
-const TILES: { slug: string; use: string }[] = [
-  { slug: "liquen-dice-forge", use: "Dice skin · ranked backgammon" },
-  { slug: "flowfield-atlas", use: "Generative edition · 5% royalty" },
-  { slug: "harborline-lofts", use: "Rental income · monthly payouts" },
-  { slug: "grandmaster-sets", use: "Chess set · rated games" },
-  { slug: "chromatic-strata", use: "1/1 artwork · TZIP-21 provenance" },
-  { slug: "arena-season-01", use: "Season pass · 1.5x XP and quests" },
-  { slug: "cascade-house", use: "Property · 6.1% target yield" },
+// `pick` is the token index in the collection (a listed one, chosen for the
+// photo). Other home-page sections skip these tokens, so nothing repeats.
+const TILES: { slug: string; pick: number; use: string }[] = [
+  { slug: "liquen-dice-forge", pick: 3, use: "Dice skin · ranked backgammon" },
+  { slug: "glass-bodies", pick: 11, use: "1/1 3D sculpture · 10% royalty" },
+  { slug: "harborline-lofts", pick: 8, use: "Rental income · monthly payouts" },
+  { slug: "arena-avatars", pick: 3, use: "Player avatar · every Arena game" },
+  { slug: "chromatic-strata", pick: 9, use: "1/1 fluid pour · TZIP-21 provenance" },
+  { slug: "arena-season-01", pick: 6, use: "Season pass · 1.5x XP and quests" },
+  { slug: "azure-cove", pick: 10, use: "Villa share · 8.2% target yield" },
 ];
+
+export function stairTiles() {
+  return TILES.map((t) => {
+    const c = getCollection(t.slug)!;
+    const items = getItems(t.slug);
+    const listed = items.filter((x) => x.price != null);
+    const it = items[t.pick]?.price != null ? items[t.pick] : listed[listed.length - 1];
+    return { ...t, c, it };
+  });
+}
 
 export default function Staircase() {
   const n = TILES.length;
-  const tiles = TILES.map((t, i) => {
-    const c = getCollection(t.slug)!;
-    const listed = getItems(t.slug).filter((x) => x.price != null);
-    const it = listed[(i * 3) % listed.length];
-    return { ...t, c, it };
-  });
+  const tiles = stairTiles();
 
   return (
     <div className="relative h-[520px] sm:h-[560px] xl:h-[590px] [--tw:250px] [--th:84px] sm:[--tw:272px]">
@@ -58,7 +65,7 @@ export default function Staircase() {
             aria-label={`${c.name} ${it.name}: ${use}`}
           >
             <span className="relative h-full aspect-square overflow-hidden shrink-0">
-              <Artwork w={140} eager style={c.style} seed={it.seed} palette={c.palette} className="stair-img w-full h-full" />
+              <Artwork w={140} eager style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} className="stair-img w-full h-full" />
             </span>
             <span className="flex-1 min-w-0 px-3 py-1.5 flex flex-col justify-center gap-px">
               <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-dim stair-txt">

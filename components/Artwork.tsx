@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { mulberry32, photoFor, photoUrl, type ArtStyle } from "@/lib/data";
+import { mulberry32, photoUrl, type ArtStyle } from "@/lib/data";
 
 type Props = {
+  /** Photo id from lib/photos.ts. Without one, generated artwork is shown. */
+  photo?: string;
   style: ArtStyle;
   seed: number;
   palette: string[];
@@ -16,10 +18,10 @@ type Props = {
 };
 
 /**
- * Token media. Shows the token's photo from the online pool; if it cannot load
- * (offline, blocked), falls back to the deterministic generated SVG.
+ * Token media. Shows the token's own photo; if there is none (a user's new
+ * mint) or it cannot load (offline, blocked), shows the generated SVG.
  */
-export default function Artwork({ w = 360, eager, ...p }: Props) {
+export default function Artwork({ w = 360, eager, photo, ...p }: Props) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
   // An image can fail before hydration, when onError is not yet attached.
@@ -27,14 +29,13 @@ export default function Artwork({ w = 360, eager, ...p }: Props) {
     const img = ref.current;
     if (img && img.complete && img.naturalWidth === 0) setFailed(true);
   }, []);
-  if (failed) return <GenArt {...p} />;
-  const id = photoFor(p.style, p.seed);
+  if (failed || !photo) return <GenArt {...p} />;
   const px = Math.min(1600, Math.round(w * 2));
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={ref}
-      src={photoUrl(id, px)}
+      src={photoUrl(photo, px)}
       alt=""
       loading={eager ? "eager" : "lazy"}
       decoding="async"
@@ -47,7 +48,11 @@ export default function Artwork({ w = 360, eager, ...p }: Props) {
 
 const f = (n: number) => +n.toFixed(2);
 
-function GenArt({ style, seed, palette, hint, className }: Omit<Props, "w" | "eager">) {
+// Newer styles reuse the closest generator.
+const GEN_ALIAS: Partial<Record<ArtStyle, ArtStyle>> = { villa: "house", avatar: "pass", sculpt: "solar", photo: "bauhaus" };
+
+function GenArt({ style: raw, seed, palette, hint, className }: Omit<Props, "w" | "eager" | "photo">) {
+  const style = GEN_ALIAS[raw] ?? raw;
   const uid = useId().replace(/[:«»]/g, "");
   const r = mulberry32(seed);
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];

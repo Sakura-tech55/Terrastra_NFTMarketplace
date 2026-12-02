@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { allItems, COLLECTIONS, getCollection, shortAddr } from "@/lib/data";
 import { fmtPrice, useMarkets } from "@/lib/market";
 import Artwork from "./Artwork";
+import CollectionLogo from "./CollectionLogo";
 import { Avatar, CatBadge, Tez, TezMark, Verified } from "./ui";
 
 const NAV = [
@@ -120,7 +121,7 @@ function SearchBox({ onNavigate }: { onNavigate?: () => void }) {
           {res.cols.map((c) => (
             <button key={c.slug} onMouseDown={() => go(`/collection/${c.slug}`)} className="w-full flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-card-2 text-left">
               <span className="w-9 h-9 rounded-lg overflow-hidden shrink-0">
-                <Artwork w={48} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="w-full h-full" />
+                <CollectionLogo c={c} className="w-full h-full" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1 text-sm font-medium truncate">
@@ -137,7 +138,7 @@ function SearchBox({ onNavigate }: { onNavigate?: () => void }) {
             return (
               <button key={it.key} onMouseDown={() => go(`/item/${it.slug}/${it.id}`)} className="w-full flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-card-2 text-left">
                 <span className="w-9 h-9 rounded-lg overflow-hidden shrink-0">
-                  <Artwork w={48} style={c.style} seed={it.seed} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
+                  <Artwork w={48} style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium truncate">{it.name}</span>

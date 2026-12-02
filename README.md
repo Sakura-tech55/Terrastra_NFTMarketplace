@@ -9,8 +9,8 @@
 | Pillar | What you trade | Why it matters |
 |---|---|---|
 | **Real estate** | Tokenized property interests from TERRACITY | Fractional ownership with valuation, target yield, rent distributions and documents shown on every lot. Purchases are limited to verified investors. |
-| **Games** | Items, cosmetics and season passes for Liquen Arena | Every item states where it can be used. The wallet you trade with is your in-game inventory. |
-| **Art** | Generative and 1/1 on-chain artwork | Creator royalties are paid on every sale. |
+| **Games** | Avatars, items, cosmetics and season passes for Liquen Arena | Every item states where it can be used. The wallet you trade with is your in-game inventory. |
+| **Art** | Generative editions, 3D sculpture, photography and 1/1s | Creator royalties are paid on every sale. |
 
 > **Status:** in development. This repository is a clickable front-end demo. Collections, listings and trades are mock data, and no transactions are sent to the Tezos network. Token prices on the home page are live.
 
@@ -79,9 +79,11 @@ components/
   Overlays.tsx                Wallet, verification, cart, checkout, toasts
   home/                       Hero: token ticker, price chart, sheen headline, NFT staircase
   Artwork.tsx                 Token image (online photo, generated SVG fallback)
+  CollectionLogo.tsx          Monogram collection logos
   ActivityTable.tsx  ui.tsx   Charts, tez mark, modal, countdown and other primitives
 lib/
-  data.ts                     Mock collections, items and market data; NFT photo pools
+  data.ts                     Mock collections, items, drops and market data
+  photos.ts                   NFT photo ids (one per token, banner and drop)
   market.ts                   Live token prices and charts (CoinGecko)
   store.tsx                   Client state: wallet, cart, verification, ownership, offers
 public/brand/                 Terrastra logo, mark and wordmark
@@ -89,14 +91,24 @@ public/brand/                 Terrastra logo, mark and wordmark
 
 **Stack:** Next.js 16 (App Router), React 19, Tailwind CSS 4, TypeScript, lucide-react.
 
+### Collections
+
+| Pillar | Collections |
+|---|---|
+| Real estate | Cascade House (Scottsdale homes), The Mercer Block (Austin apartments), Harborline Lofts (Seattle lofts), Olive Court Towers (Miami-Dade towers), Azure Cove Villas (Los Cabos oceanfront villas) |
+| Games | Arena Avatars (3D player avatars), Liquen Dice Forge, Arena Boards, Grandmaster Sets, Arena Season 01 Pass |
+| Art | Chromatic Strata (fluid pours), Bauhaus/Tez (geometric), Solar Liturgy (rendered suns), Flowfield Atlas (flowing forms), Glass Bodies (3D sculpture), Concrete Light (architectural photography) |
+
 ### Online sources
 
 The project ships no NFT images and stores no price data. Both load from the internet when the site runs:
 
 | What | Source | Where to change it |
 |---|---|---|
-| NFT images | Unsplash photos (free licence), loaded from `images.unsplash.com` at the size each view needs | `PHOTO_POOL` in `lib/data.ts` |
+| NFT images | Unsplash photos (free licence), loaded from `images.unsplash.com` at the size each view needs | `NFT_PHOTOS` in `lib/photos.ts` |
 | Token prices and chart | CoinGecko public API, cached in the browser for 90 seconds (prices) and 10 minutes (charts) | `lib/market.ts` |
+
+Every token, collection banner and drop has its own photo, and no image is used twice. Collection logos are generated monograms, so they never repeat a token image. After changing `lib/photos.ts`, run `npm run check:photos` to confirm there are no duplicates.
 
 If a source cannot be reached, the site still works: images fall back to generated artwork, and prices fall back to sample data marked **Sample**. In production, NFT images will come from each token's IPFS metadata instead of Unsplash.
 

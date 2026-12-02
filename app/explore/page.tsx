@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, LayoutGrid, Rows3, SlidersHorizontal, Star } from "lucide-react";
 import Artwork from "@/components/Artwork";
+import CollectionLogo from "@/components/CollectionLogo";
 import { ItemCard } from "@/components/Cards";
 import { CatBadge, Change, Empty, Sparkline, Tez, Verified } from "@/components/ui";
 import { allItems, CATEGORY_META, COLLECTIONS, fmtNum, getCollection, timeframeMult, type Category, type Collection } from "@/lib/data";
@@ -145,7 +146,7 @@ function CollectionsTable({ cat }: { cat: Category | "all" }) {
                       <Link href={`/collection/${c.slug}`} className="flex items-center gap-3">
                         <span className="num text-dim w-5">{i + 1}</span>
                         <span className="w-11 h-11 rounded-xl overflow-hidden shrink-0">
-                          <Artwork w={56} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="w-full h-full" />
+                          <CollectionLogo c={c} className="w-full h-full" />
                         </span>
                         <span className="min-w-0">
                           <span className="flex items-center gap-1.5 font-semibold">
@@ -257,7 +258,7 @@ function ItemsGrid({ cat }: { cat: Category | "all" }) {
                     <label key={c.slug} className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-card cursor-pointer text-sm">
                       <input type="checkbox" checked={on} onChange={() => setCols(on ? cols.filter((x) => x !== c.slug) : [...cols, c.slug])} className="accent-[var(--brand)]" />
                       <span className="w-6 h-6 rounded-md overflow-hidden shrink-0">
-                        <Artwork w={40} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="w-full h-full" />
+                        <CollectionLogo c={c} className="w-full h-full" />
                       </span>
                       <span className="truncate">{c.name}</span>
                     </label>

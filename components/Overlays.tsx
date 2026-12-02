@@ -147,7 +147,7 @@ export function CartDrawer() {
             lines.map(({ c, it }) => (
               <div key={it.key} className="group flex items-center gap-3 p-2 rounded-xl hover:bg-card-2">
                 <Link href={`/item/${it.slug}/${it.id}`} onClick={() => s.setCartOpen(false)} className="w-14 h-14 rounded-lg overflow-hidden shrink-0">
-                  <Artwork w={64} style={c.style} seed={it.seed} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
+                  <Artwork w={64} style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
                 </Link>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{it.name}</div>
@@ -231,7 +231,7 @@ export function CheckoutModal() {
           <div className="flex justify-center -space-x-6 my-2">
             {bought.slice(0, 4).map(({ c, it }, i) => (
               <div key={it.key} className="w-24 h-24 rounded-2xl overflow-hidden ring-4 ring-card" style={{ transform: `rotate(${(i - 1.5) * 6}deg)` }}>
-                <Artwork w={96} style={c.style} seed={it.seed} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
+                <Artwork w={96} style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
               </div>
             ))}
           </div>
@@ -256,7 +256,7 @@ export function CheckoutModal() {
             {lines.map(({ c, it }) => (
               <div key={it.key} className="flex items-center gap-3 py-2">
                 <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0">
-                  <Artwork w={56} style={c.style} seed={it.seed} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
+                  <Artwork w={56} style={c.style} seed={it.seed} photo={it.photo} palette={c.palette} hint={it.traits[0]?.value} className="w-full h-full" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{it.name}</div>

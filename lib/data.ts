@@ -1,12 +1,17 @@
 // Demo data layer. Everything is deterministic (seeded) so server and client
 // render identical markup. Replace with an indexer (TzKT / custom) in production.
 
+import { DROP_PHOTOS, NFT_PHOTOS } from "./photos";
+export { DROP_PHOTOS, NFT_PHOTOS, WORLD_PHOTOS, photoUrl } from "./photos";
+
 export type Category = "estate" | "games" | "art";
 
+// Style of the generated fallback artwork (shown if a photo cannot load).
 export type ArtStyle =
-  | "tower" | "house" | "lofts" | "mixed"      // estate
-  | "dice" | "board" | "chess" | "pass"        // games
-  | "strata" | "bauhaus" | "solar" | "flow";   // art
+  | "tower" | "house" | "lofts" | "mixed" | "villa"       // estate
+  | "dice" | "board" | "chess" | "pass" | "avatar"        // games
+  | "strata" | "bauhaus" | "solar" | "flow" | "sculpt" | "photo"; // art
+
 
 // Reference XTZ/USD rate for converting the mock tez prices. The home page and
 // header show the live rate from CoinGecko (see lib/market.ts).
@@ -26,13 +31,13 @@ export const CATEGORY_META: Record<Category, { label: string; short: string; blu
   games: {
     label: "Games",
     short: "Games",
-    blurb: "Dice, boards, chess sets and season passes you can use in Liquen Arena matches.",
+    blurb: "Avatars, dice, boards, chess sets and season passes you can use in Liquen Arena matches.",
     color: "var(--violet)",
   },
   art: {
     label: "Art",
     short: "Art",
-    blurb: "Editions and 1/1s with TZIP-21 provenance and royalties enforced on every resale.",
+    blurb: "Generative editions, 3D sculpture, photography and 1/1s, with TZIP-21 provenance and royalties on every resale.",
     color: "var(--brand)",
   },
 };
@@ -62,6 +67,8 @@ export interface Collection {
   category: Category;
   style: ArtStyle;
   palette: string[];
+  /** Banner photo id (see lib/photos.ts). */
+  cover: string;
   creator: string;
   creatorAddr: string;
   verified: boolean;
@@ -97,6 +104,8 @@ export interface Item {
   slug: string;
   name: string;
   seed: number;
+  /** Photo id, unique across the site. */
+  photo: string;
   traits: Trait[];
   price: number | null;
   lastSale: number | null;
@@ -167,37 +176,10 @@ function series(seed: number, n: number, base: number, vol: number, drift = 0) {
   return out;
 }
 
-/* ------------------------------------------------------------ Photos -- */
-// NFT imagery is loaded at runtime from Unsplash (free licence, hotlinking
-// allowed), so the repo ships no image files. Each collection has its own pool
-// and every token picks one deterministically from its seed.
-export const PHOTO_POOL: Record<ArtStyle, string[]> = {
-  house: ["1783125127199-860da9744dcc", "1580587771525-78b9dba3b914", "1613490493576-7fde63acd811", "1670589953882-b94c9cb380f5", "1748063578185-3d68121b11ff", "1600596542815-ffad4c1539a9", "1706808849780-7a04fbac83ef", "1613977257363-707ba9348227", "1613977257365-aaae5a9817ff", "1512917774080-9991f1c4c750", "1582268611958-ebfd161ef9cf", "1721815693498-cc28507c0ba2"],
-  mixed: ["1784853879843-f3c5aacf2569", "1760235674447-fe0cc115b697", "1612637968894-660373e23b03", "1545324418-cc1a3fa10c00", "1624204386084-dd8c05e32226", "1780653503232-8d0bb70550bb", "1460317442991-0ec209397118", "1515263487990-61b07816b324"],
-  lofts: ["1505873242700-f289a29e1e0f", "1758565811176-ccd94357a844", "1781794902242-f8578908d640", "1668438712649-ffd85f756de5", "1662379940109-1026a0dcfe95", "1670913065594-16a2a3a03cde", "1617817643768-8855fc457e3a", "1758565810954-7c97ad680715", "1628592102751-ba83b0314276"],
-  tower: ["1775733924031-521cd86c69cc", "1762172453959-38ab954a7aa4", "1479839672679-a46483c0e7c8", "1580216643062-cf460548a66a", "1758448756207-54505680d130", "1628012209120-d9db7abf7eab", "1505843513577-22bb7d21e455", "1757524492552-d47a66a2b63e", "1759372945658-1e9f56e751bd"],
-  dice: ["1551431009-a802eeec77b1", "1776389554587-4594c9f5aacd", "1570303345338-e1f0eddf4946", "1763198461799-1b9a719f7c3d", "1646354380497-92a78ba8dcd8", "1703319952169-4a3ed572ba0f", "1617527019968-052733f9cfe8", "1776389583933-ee56593700ad", "1605870445919-838d190e8e1b", "1666870747605-cca30ed154c5", "1522069213448-443a614da9b6", "1668605105453-4ff145aa5a27"],
-  board: ["1781917389789-118083e04903", "1781917389840-f7e45248c2a7", "1748130110932-a15df790f831", "1743571029574-e70b76511c78", "1781917389734-282472b03a2a", "1773425350104-a6f7228bf6be", "1559480423-85de1db621ed", "1781960275248-b57e55e13dae"],
-  chess: ["1586165368502-1bad197a6461", "1767972463898-e763a9f14995", "1560174038-da43ac74f01b", "1764105720554-695f1673fb50", "1529699211952-734e80c4d42b", "1767972159735-b529749cdec2", "1528819622765-d6bcf132f793", "1768839722425-4f209a3e4fda", "1619976336288-38db38e4c503", "1768276872690-9b60cc10b520", "1580541832626-2a7131ee809f", "1536743939714-23ec5ac2dbae", "1588412079929-790b9f593d8e"],
-  pass: ["1616588589676-62b3bd4ff6d2", "1546443046-ed1ce6ffd1ab", "1585620385456-4759f9b5c7d9", "1513807762437-8c8dee6b3776", "1567843017138-be96cfcbe975", "1685914963658-11d4c18527c1", "1664092815283-19c6196f5319", "1751759195549-453a9103e383", "1545804913-688517980abc", "1701281941392-fd6c2d8d652b"],
-  strata: ["1604871000636-074fa5117945", "1772752021241-2d922cadbab1", "1608501821300-4f99e58bba77", "1673720436284-a0af6c6e28cd", "1595878715977-2e8f8df18ea8", "1619726910901-6c8a215dab6f", "1673212815998-a6c519b96aae", "1726412362671-3f18239d17bd", "1636690581110-a512fed05fd3", "1640297013018-adaae8fd5536"],
-  bauhaus: ["1622737133809-d95047b9e673", "1676731820551-4b2988ae4e29", "1709626011485-6fe000ea2dbc", "1618005198919-d3d4b5a92ead", "1622547748225-3fc4abd2cca0", "1651611243377-2c15b94ad613", "1500856311637-fc0249e33e4c", "1776053473082-9520f829fbbb", "1559102877-4a2cc0e37fce"],
-  solar: ["1643139863038-7355941e9e89", "1650943574955-ac02c65cfc71", "1617791160505-6f00504e3519", "1757167301187-5777536c564c", "1776053517196-19a14579d82b", "1634146330658-b052db81cd15", "1601925165391-e5d6552a4e20", "1781829039656-e34191231506", "1627637819794-fba32f82be16"],
-  flow: ["1634017839464-5c339ebe3cb4", "1550353127-b0da3aeaa0ca", "1712397943847-e104395a1a8b", "1714715362537-4aa538a6f0ab", "1702539336564-b37d0f3276e7", "1748885107155-40d31a640bdd", "1777789061958-c89abbd5d5a4", "1778229230259-9fcc9afc2a65", "1772057174956-3ef2d72911c3", "1780433148755-7d9b2b20e388"],
-};
-
-export function photoFor(style: ArtStyle, seed: number) {
-  const pool = PHOTO_POOL[style];
-  return pool[(seed >>> 0) % pool.length];
-}
-
-export function photoUrl(id: string, w = 640) {
-  return `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
-}
 
 /* ------------------------------------------------------- Collections -- */
 
-type Seed = Omit<Collection, "spark" | "contract" | "creatorAddr"> & { sparkDrift?: number };
+type Seed = Omit<Collection, "spark" | "contract" | "creatorAddr" | "cover"> & { sparkDrift?: number };
 
 const SEEDS: Seed[] = [
   // ------------------------------------------------------------ Estate
@@ -210,7 +192,7 @@ const SEEDS: Seed[] = [
     creator: "TERRACITY",
     verified: true,
     description:
-      "Single-family desert-modern home in Scottsdale, Arizona, held in a dedicated Delaware SPV. Each lot is a bundle of FA2 membership-interest units. Transfers go through an on-chain permission set, so only verified investors can hold them.",
+      "A portfolio of twelve desert-modern homes in Scottsdale, Arizona, held in a dedicated Delaware SPV. Each lot is a bundle of FA2 membership-interest units in one home. Transfers go through an on-chain permission set, so only verified investors can hold them.",
     supply: 420,
     owners: 311,
     floor: 1090,
@@ -225,12 +207,12 @@ const SEEDS: Seed[] = [
     itemNoun: "Lot",
     estate: {
       location: "Scottsdale, Arizona",
-      type: "Single-family",
-      valuationUsd: 4_200_000,
+      type: "Single-family portfolio",
+      valuationUsd: 18_400_000,
       targetYield: 6.1,
       minInvestUsd: 500,
       unitPriceUsd: 10,
-      totalUnits: 420_000,
+      totalUnits: 1_840_000,
       fundedPct: 82,
       spv: "Cascade House SPV LLC (DE)",
       distributions: "Monthly, in tez or USDtz",
@@ -251,7 +233,7 @@ const SEEDS: Seed[] = [
     creator: "TERRACITY",
     verified: true,
     description:
-      "Mixed-use commercial block in Austin, Texas, with ground-floor retail and offices above. Net rental income is paid out by contract call to every unit holder.",
+      "Mid-rise apartment buildings in Austin, Texas, with ground-floor retail. Net rental income is paid out by contract call to every unit holder.",
     supply: 600,
     owners: 402,
     floor: 1095,
@@ -265,7 +247,7 @@ const SEEDS: Seed[] = [
     itemNoun: "Lot",
     estate: {
       location: "Austin, Texas",
-      type: "Mixed-use commercial",
+      type: "Mixed-use residential",
       valuationUsd: 28_600_000,
       targetYield: 7.4,
       minInvestUsd: 1000,
@@ -291,7 +273,7 @@ const SEEDS: Seed[] = [
     creator: "TERRACITY",
     verified: true,
     description:
-      "Converted brick warehouse lofts on the Seattle waterfront. A 48-unit multifamily asset with long-term leases and a waitlist.",
+      "Converted warehouse lofts on the Seattle waterfront. A 48-unit multifamily asset with long-term leases and a waitlist. Each lot is tied to one loft.",
     supply: 480,
     owners: 355,
     floor: 1088,
@@ -324,14 +306,14 @@ const SEEDS: Seed[] = [
   },
   {
     slug: "olive-court",
-    name: "Olive Court",
+    name: "Olive Court Towers",
     category: "estate",
     style: "tower",
     palette: ["#F3D9A4", "#6E8B5B", "#203040", "#E8A87C", "#FAF4E8"],
     creator: "TERRACITY",
     verified: true,
     description:
-      "Mediterranean-revival residence in Coral Gables, Florida. It is newly listed and open for subscription. Early lots carry a founders tranche.",
+      "High-rise rental towers in Miami-Dade, led by the Olive Court tower in Coral Gables. Newly listed and open for subscription. Early lots carry a founders tranche.",
     supply: 360,
     owners: 120,
     floor: 1092,
@@ -346,21 +328,62 @@ const SEEDS: Seed[] = [
     itemNoun: "Lot",
     estate: {
       location: "Coral Gables, Florida",
-      type: "Single-family",
-      valuationUsd: 5_900_000,
+      type: "Residential towers",
+      valuationUsd: 59_000_000,
       targetYield: 6.6,
       minInvestUsd: 500,
       unitPriceUsd: 10,
-      totalUnits: 590_000,
+      totalUnits: 5_900_000,
       fundedPct: 37,
       spv: "Olive Court SPV LLC (DE)",
       distributions: "Monthly, in tez or USDtz",
-      occupancy: 100,
+      occupancy: 96,
     },
     traitSpec: {
       "Lot size": ["50 units", "100 units", "250 units"],
       Tranche: ["Founders", "Public"],
       "Lock-up": ["None", "90 days"],
+    },
+  },
+  {
+    slug: "azure-cove",
+    name: "Azure Cove Villas",
+    category: "estate",
+    style: "villa",
+    palette: ["#0B3D5C", "#2FB8D6", "#F4EBDD", "#1D6F8C", "#FFFFFF"],
+    creator: "TERRACITY",
+    verified: true,
+    description:
+      "Oceanfront holiday villas with infinity pools in Los Cabos, Baja California Sur, run as a managed rental pool. Each lot is a share of one villa and its booking income.",
+    supply: 300,
+    owners: 164,
+    floor: 1120,
+    floorChange: 4.9,
+    topOffer: 1086,
+    vol1d: 26400,
+    volTotal: 318_000,
+    sales1d: 19,
+    listedPct: 9.4,
+    royalty: 0.5,
+    badge: "new",
+    itemNoun: "Lot",
+    estate: {
+      location: "Los Cabos, Mexico",
+      type: "Hospitality villas",
+      valuationUsd: 22_800_000,
+      targetYield: 8.2,
+      minInvestUsd: 1000,
+      unitPriceUsd: 10,
+      totalUnits: 2_280_000,
+      fundedPct: 48,
+      spv: "Azure Cove Villas SPV LLC (DE)",
+      distributions: "Quarterly, in tez or USDtz",
+      occupancy: 78,
+    },
+    traitSpec: {
+      "Lot size": ["100 units", "250 units", "500 units"],
+      Tranche: ["Public", "Founders"],
+      "Lock-up": ["None", "90 days", "12 months"],
     },
   },
   // ------------------------------------------------------------- Games
@@ -402,7 +425,7 @@ const SEEDS: Seed[] = [
     creator: "Liquen Arena",
     verified: true,
     description:
-      "Tournament-grade backgammon board skins. Holders get a priority seat in weekly Arena tournaments.",
+      "Tournament-grade board skins, from inlaid backgammon tables to classic checkerboards. Holders get a priority seat in weekly Arena tournaments.",
     supply: 1200,
     owners: 790,
     floor: 64,
@@ -477,6 +500,35 @@ const SEEDS: Seed[] = [
       Edition: ["Standard", "Signed"],
     },
   },
+  {
+    slug: "arena-avatars",
+    name: "Arena Avatars",
+    category: "games",
+    style: "avatar",
+    palette: ["#1B1440", "#9C8CFF", "#FF7AB6", "#4FD1FF", "#F3F0EA"],
+    creator: "Liquen Arena",
+    verified: true,
+    description:
+      "3D player characters for your Liquen Arena profile. Your avatar sits across the board from your opponent in every backgammon and chess match.",
+    supply: 8888,
+    owners: 4310,
+    floor: 24,
+    floorChange: 15.3,
+    topOffer: 22.5,
+    vol1d: 7480,
+    volTotal: 142_600,
+    sales1d: 341,
+    listedPct: 6.8,
+    royalty: 5,
+    badge: "hot",
+    itemNoun: "Avatar",
+    game: { game: "All Arena games", utility: "Profile picture and in-match avatar in every Arena game." },
+    traitSpec: {
+      Background: ["Pastel", "Night", "Studio", "Neon"],
+      Outfit: ["Hoodie", "Streetwear", "Costume", "Robot"],
+      Expression: ["Smile", "Focus", "Wink"],
+    },
+  },
   // --------------------------------------------------------------- Art
   {
     slug: "chromatic-strata",
@@ -487,7 +539,7 @@ const SEEDS: Seed[] = [
     creator: "Mira Okonkwo",
     verified: true,
     description:
-      "Generative sediment. Each mint lays down a new set of colour strata from its token hash, an archive of the moment it was minted.",
+      "Fluid-pour studies in layered colour. Each 1/1 is a single acrylic pour, captured at its peak and minted with full provenance.",
     supply: 777,
     owners: 512,
     floor: 210,
@@ -515,7 +567,7 @@ const SEEDS: Seed[] = [
     creator: "Studio Ferro",
     verified: true,
     description:
-      "A 4×4 grid of primary shapes and colours. Some compositions are common and some are very rare.",
+      "Geometric compositions after the Bauhaus: primary colours, hard edges and modular forms. Some compositions are common and some are very rare.",
     supply: 1024,
     owners: 640,
     floor: 88,
@@ -526,7 +578,7 @@ const SEEDS: Seed[] = [
     sales1d: 33,
     listedPct: 7.7,
     royalty: 6,
-    itemNoun: "Grid",
+    itemNoun: "Composition",
     traitSpec: {
       Rhythm: ["Calm", "Syncopated", "Chaotic"],
       Dominant: ["Red", "Blue", "Yellow", "Black"],
@@ -542,7 +594,7 @@ const SEEDS: Seed[] = [
     creator: "Anaïs Verbeek",
     verified: false,
     description:
-      "Concentric suns over generated horizons. The 1/1 series is signed and paired with a physical print.",
+      "Rendered suns, orbs and eclipses in soft light. The 1/1 series is signed and paired with a physical print.",
     supply: 120,
     owners: 98,
     floor: 640,
@@ -569,7 +621,7 @@ const SEEDS: Seed[] = [
     creator: "kenji.tez",
     verified: true,
     description:
-      "Wind maps of places that don't exist. Each atlas page traces a few hundred particles through a seeded vector field.",
+      "Wind maps of places that don't exist. Each atlas page traces flowing surfaces through a seeded vector field.",
     supply: 2048,
     owners: 1190,
     floor: 41,
@@ -587,6 +639,61 @@ const SEEDS: Seed[] = [
       Density: ["Light", "Heavy"],
     },
   },
+  {
+    slug: "glass-bodies",
+    name: "Glass Bodies",
+    category: "art",
+    style: "sculpt",
+    palette: ["#0A0F24", "#4F7BFF", "#C9D8FF", "#B48CFF", "#F3F0EA"],
+    creator: "Iris Vale",
+    verified: true,
+    description:
+      "Digital sculpture in glass, chrome and light. Each 1/1 ships with the render file and a turntable video, stored on IPFS.",
+    supply: 64,
+    owners: 51,
+    floor: 320,
+    floorChange: 6.7,
+    topOffer: 298,
+    vol1d: 4160,
+    volTotal: 97_400,
+    sales1d: 6,
+    listedPct: 10.9,
+    royalty: 10,
+    badge: "new",
+    itemNoun: "Sculpture",
+    traitSpec: {
+      Material: ["Glass", "Chrome", "Iridescent", "Resin"],
+      Light: ["Studio", "Dusk", "Neon"],
+      Form: ["Organic", "Geometric"],
+    },
+  },
+  {
+    slug: "concrete-light",
+    name: "Concrete Light",
+    category: "art",
+    style: "photo",
+    palette: ["#E9E4DC", "#1C2A3A", "#B98B5E", "#7FA2C7", "#FFFFFF"],
+    creator: "Tomás Rey",
+    verified: true,
+    description:
+      "Architectural photography: stairs, curves and shadows on concrete. Limited editions of 25, each with a signed certificate of authenticity.",
+    supply: 300,
+    owners: 188,
+    floor: 55,
+    floorChange: 2.3,
+    topOffer: 51,
+    vol1d: 1460,
+    volTotal: 38_900,
+    sales1d: 22,
+    listedPct: 8.0,
+    royalty: 8,
+    itemNoun: "Frame",
+    traitSpec: {
+      City: ["Lisbon", "Madrid", "Tokyo", "Los Angeles"],
+      Hour: ["Morning", "Noon", "Golden hour"],
+      Edition: ["1 of 25", "Artist proof"],
+    },
+  },
 ];
 
 export const COLLECTIONS: Collection[] = SEEDS.map((seed) => {
@@ -598,6 +705,7 @@ export const COLLECTIONS: Collection[] = SEEDS.map((seed) => {
   const drift = s.floorChange / 400;
   return {
     ...s,
+    cover: NFT_PHOTOS[s.slug][0],
     creatorAddr: fakeAddr(h + 7),
     contract: fakeAddr(h + 13, "KT1"),
     spark: series(h, 24, s.floor, 0.06, drift),
@@ -608,7 +716,8 @@ export const getCollection = (slug: string) => COLLECTIONS.find((c) => c.slug ==
 
 /* ------------------------------------------------------------- Items -- */
 
-const ITEMS_PER_COLLECTION = 36;
+// One token per photo: a collection shows as many tokens as it has photos
+// (after the banner), so no image repeats.
 const itemCache = new Map<string, Item[]>();
 
 export function getItems(slug: string): Item[] {
@@ -617,8 +726,12 @@ export function getItems(slug: string): Item[] {
   const c = getCollection(slug);
   if (!c) return [];
   const r = mulberry32(hashStr(slug) ^ 0x9e3779b9);
-  const raw = Array.from({ length: ITEMS_PER_COLLECTION }, (_, i) => {
-    const id = Math.floor(r() * (c.supply - 1)) + 1;
+  const photos = NFT_PHOTOS[slug].slice(1);
+  const usedIds = new Set<number>();
+  const raw = photos.map((photo) => {
+    let id = Math.floor(r() * (c.supply - 1)) + 1;
+    while (usedIds.has(id)) id = (id % c.supply) + 1;
+    usedIds.add(id);
     const traits = Object.entries(c.traitSpec).map(([type, values]) => {
       // earlier values are more common
       const weights = values.map((_, k) => 1 / (k + 1.2));
@@ -648,6 +761,7 @@ export function getItems(slug: string): Item[] {
       slug,
       name: c.category === "estate" ? `${c.itemNoun} #${String(id).padStart(3, "0")} · ${units} units` : `${c.itemNoun} #${id}`,
       seed: hashStr(`${slug}#${id}`),
+      photo,
       traits,
       price: listed ? price : null,
       lastSale: r() < 0.8 ? +(price * (0.8 + r() * 0.3)).toFixed(c.floor < 100 ? 2 : 0) : null,
@@ -660,9 +774,7 @@ export function getItems(slug: string): Item[] {
       _score: rarityScore,
     };
   });
-  // dedupe ids
-  const seen = new Set<number>();
-  const uniq = raw.filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true)));
+  const uniq = raw;
   // rarity rank
   [...uniq].sort((a, b) => b._score - a._score).forEach((x, k) => (x.rank = Math.max(1, Math.round(((k + 1) / uniq.length) * c.supply))));
   // ensure the cheapest listing equals the floor
@@ -688,10 +800,13 @@ export function getActivity(slug?: string, n = 30): Activity[] {
   const r = mulberry32(hashStr(slug ?? "all") + 5);
   const kinds: ActivityKind[] = ["sale", "sale", "sale", "list", "list", "offer", "transfer", "mint"];
   let ago = 0;
-  return Array.from({ length: n }, (_, i) => {
-    const c = pool[Math.floor(r() * pool.length)];
-    const items = getItems(c.slug);
-    const it = items[Math.floor(r() * items.length)];
+  const deck = pool.flatMap((c) => getItems(c.slug).map((it) => ({ c, it })));
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return Array.from({ length: Math.min(n, deck.length) }, (_, i) => {
+    const { c, it } = deck[i];
     const kind = kinds[Math.floor(r() * kinds.length)];
     ago += 1 + Math.floor(r() * (slug ? 40 : 9));
     const base = it.price ?? it.lastSale ?? c.floor;
@@ -729,11 +844,12 @@ export interface Drop {
   supply: number;
   minted: number;
   startsInSec: number; // <=0 means live
+  photo: string;
   blurb: string;
   perWallet: number;
 }
 
-const DROP_SEEDS: Drop[] = [
+const DROP_SEEDS: Omit<Drop, "photo">[] = [
   {
     slug: "liquen-dice-forge",
     name: "Dice Forge: Ember Run",
@@ -759,7 +875,7 @@ const DROP_SEEDS: Drop[] = [
     supply: 1180,
     minted: 436,
     startsInSec: 0,
-    blurb: "Founders-tranche lots in Olive Court, Coral Gables. Target yield is 6.6%. You must be a verified investor to buy.",
+    blurb: "Founders-tranche lots in the Olive Court tower, Coral Gables. Target yield is 6.6%. You must be a verified investor to buy.",
     perWallet: 20,
   },
   {
@@ -804,9 +920,27 @@ const DROP_SEEDS: Drop[] = [
     blurb: "A run of 24 signed equinox suns, each paired with a museum-grade print.",
     perWallet: 1,
   },
+  {
+    slug: "arena-avatars",
+    name: "Arena Avatars: Carnival",
+    creator: "Liquen Arena",
+    category: "games",
+    style: "avatar",
+    palette: ["#2A1B3D", "#FF7AB6", "#FFD27A", "#9C8CFF", "#F3F0EA"],
+    price: 30,
+    supply: 1200,
+    minted: 0,
+    startsInSec: 2 * 86400 + 5400,
+    blurb: "A festival-themed batch of 3D avatars with animated emotes for the Arena lobby.",
+    perWallet: 3,
+  },
 ];
 
-export const DROPS: Drop[] = DROP_SEEDS.map((d) => (d.category === "estate" ? { ...d, price: Math.round(d.price * ESTATE_RATE_ADJ) } : d));
+export const DROPS: Drop[] = DROP_SEEDS.map((d) => ({
+  ...d,
+  photo: DROP_PHOTOS[d.slug],
+  price: d.category === "estate" ? Math.round(d.price * ESTATE_RATE_ADJ) : d.price,
+}));
 
 /* ---------------------------------------------------------- Helpers -- */
 

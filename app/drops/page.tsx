@@ -60,7 +60,7 @@ function FeaturedDrop({ d, compact = false }: { d: Drop; compact?: boolean }) {
   return (
     <div className={`${compact ? "" : "mt-8"} panel overflow-hidden grid ${compact ? "sm:grid-cols-[200px_1fr]" : "lg:grid-cols-[1.1fr_1fr]"}`}>
       <div className={`relative ${compact ? "aspect-square sm:aspect-auto" : "aspect-[4/3] lg:aspect-auto lg:min-h-[480px]"}`}>
-        <Artwork style={d.style} seed={d.name.length * 7919} palette={d.palette} hint={hintFor(d)} className="absolute inset-0 w-full h-full" />
+        <Artwork style={d.style} seed={d.name.length * 7919} photo={d.photo} palette={d.palette} hint={hintFor(d)} className="absolute inset-0 w-full h-full" />
       </div>
       <div className={compact ? "p-5" : "p-6 sm:p-10 flex flex-col"}>
         <div className="flex items-center gap-2">
@@ -128,7 +128,7 @@ function UpcomingCard({ d }: { d: Drop }) {
   return (
     <div className="group panel overflow-hidden">
       <div className="relative aspect-[5/4] overflow-hidden">
-        <Artwork style={d.style} seed={d.name.length * 7919} palette={d.palette} hint={hintFor(d)} className="w-full h-full group-hover:scale-[1.04] transition-transform duration-700" />
+        <Artwork style={d.style} seed={d.name.length * 7919} photo={d.photo} palette={d.palette} hint={hintFor(d)} className="w-full h-full group-hover:scale-[1.04] transition-transform duration-700" />
         <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/60 backdrop-blur-md text-white p-3 flex items-center justify-between">
           <span className="text-[12px] text-white/70 inline-flex items-center gap-1.5">
             <Timer className="w-3.5 h-3.5" /> Starts in

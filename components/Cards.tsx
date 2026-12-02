@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Check, Gamepad2, Heart, Landmark, Plus, ShieldCheck } from "lucide-react";
 import Artwork from "./Artwork";
+import CollectionLogo from "./CollectionLogo";
 import { Avatar, CatBadge, Change, Sparkline, Tez, Verified } from "./ui";
 import { fmtNum, fmtUsd, getCollection, tezToUsd, type Collection, type Item } from "@/lib/data";
 import { useStore } from "@/lib/store";
@@ -19,7 +20,7 @@ export function ItemCard({ item: raw, dense = false, selectable = false }: { ite
   return (
     <div className={`group relative panel overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[var(--shadow)] ${inCart ? "ring-2 ring-brand border-transparent" : ""}`}>
       <Link href={href} className="block relative aspect-square overflow-hidden bg-card-2">
-        <Artwork style={c.style} seed={item.seed} palette={c.palette} hint={item.traits[0]?.value} className="w-full h-full transition-transform duration-500 group-hover:scale-[1.04]" />
+        <Artwork style={c.style} seed={item.seed} photo={item.photo} palette={c.palette} hint={item.traits[0]?.value} className="w-full h-full transition-transform duration-500 group-hover:scale-[1.04]" />
         <div className="absolute inset-x-0 top-0 p-2.5 flex items-start justify-between">
           {c.category === "estate" ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur px-2 h-6 text-[11px] font-medium text-white">
@@ -119,13 +120,13 @@ export function CollectionCard({ c }: { c: Collection }) {
   return (
     <Link href={`/collection/${c.slug}`} className="group panel overflow-hidden block hover:border-line-2 transition-colors">
       <div className="relative h-36 overflow-hidden">
-        <Artwork w={420} style={c.style} seed={c.spark.length * 7 + c.slug.length * 131} palette={c.palette} className="w-full h-full scale-110 group-hover:scale-[1.16] transition-transform duration-700" />
+        <Artwork w={420} style={c.style} seed={c.spark.length * 7 + c.slug.length * 131} photo={c.cover} palette={c.palette} className="w-full h-full scale-110 group-hover:scale-[1.16] transition-transform duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent" />
         <CatBadge cat={c.category} className="absolute top-3 left-3 bg-black/50! backdrop-blur" />
       </div>
       <div className="px-4 pb-4 -mt-7 relative">
         <div className="w-14 h-14 rounded-2xl overflow-hidden ring-4 ring-card bg-card-2">
-          <Artwork w={64} style={c.style} seed={c.slug.length * 997} palette={c.palette} className="w-full h-full" />
+          <CollectionLogo c={c} className="w-full h-full" />
         </div>
         <div className="mt-2 flex items-center gap-1.5">
           <span className="font-semibold truncate">{c.name}</span>
