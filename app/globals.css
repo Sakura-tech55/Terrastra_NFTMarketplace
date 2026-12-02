@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  /* Terrastra: deep space black, electric blue and brushed silver, taken from the logo */
+  --bg: #04060b;
+  --bg-2: #070b14;
+  --card: #0a101c;
+  --card-2: #111a2b;
+  --line: rgba(130, 165, 255, 0.09);
+  --line-2: rgba(130, 165, 255, 0.18);
+  --fg: #edf2ff;
+  --muted: #8a97b2;
+  --dim: #56627c;
+  --brand: #2f86ff;
+  --brand-2: #4fd1ff;
+  --brand-deep: #0b3dd6;
+  --brand-ink: #ffffff;
+  --sand: #c3d0ea; /* estate: brushed silver */
+  --violet: #8b7dff; /* games */
+  --mint: #34d39a;
+  --rose: #ff5d73;
+  --sheen-a: #f4f8ff;
+  --sheen-b: #8fc2ff;
+  --sheen-c: #2f86ff;
+  --shadow: 0 1px 0 rgba(160, 190, 255, 0.05) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f6fb;
+  --bg-2: #e9eef7;
+  --card: #ffffff;
+  --card-2: #eef2f9;
+  --line: rgba(10, 30, 80, 0.09);
+  --line-2: rgba(10, 30, 80, 0.17);
+  --fg: #0a1226;
+  --muted: #56627a;
+  --dim: #8a94a8;
+  --brand: #1562f0;
+  --brand-2: #0aa5e0;
+  --brand-deep: #0a3bb8;
+  --brand-ink: #ffffff;
+  --sand: #5d6c8a;
+  --violet: #5b4ee8;
+  --mint: #0c9a68;
+  --rose: #dc3650;
+  --sheen-a: #0a1a40;
+  --sheen-b: #1d5fe0;
+  --sheen-c: #4fa8ff;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 40px -22px rgba(15, 40, 100, 0.25);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-2: var(--brand-2);
+  --color-brand-deep: var(--brand-deep);
+  --color-sand: var(--sand);
+  --color-violet: var(--violet);
+  --color-mint: var(--mint);
+  --color-rose: var(--rose);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-script: var(--font-script-face), "Brush Script MT", cursive;
+}
+
+/* -------------------------------------------------------------------- base */
+html {
+  background: var(--bg);
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+::selection {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+/* ------------------------------------------------------------- primitives */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 h-10 text-sm font-medium transition-all duration-150 select-none whitespace-nowrap disabled:opacity-40 disabled:pointer-events-none active:scale-[0.98];
+}
+
+@layer components {
+  .btn-primary {
+    @apply btn text-brand-ink hover:brightness-110;
+    background: linear-gradient(135deg, var(--brand-deep), var(--brand) 55%, var(--brand-2));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand-2) 35%, transparent) inset, 0 10px 30px -10px color-mix(in oklab, var(--brand) 85%, transparent);
+  }
+  .btn-ghost {
+    @apply btn border border-line-2 hover:bg-card-2 text-fg;
+  }
+  .btn-soft {
+    @apply btn bg-card-2 hover:bg-line-2 text-fg;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 h-8 text-[13px] font-medium border border-line text-muted hover:text-fg hover:border-line-2 transition-colors;
+  }
+  .chip[data-on="true"] {
+    @apply bg-fg text-bg border-fg;
+  }
+  .panel {
+    @apply rounded-2xl border border-line bg-card;
+  }
+  .input {
+    @apply h-10 w-full rounded-xl border border-line-2 bg-bg-2 px-3 text-sm outline-none placeholder:text-dim focus:border-brand transition-colors;
+  }
+  .label {
+    @apply text-[11px] uppercase tracking-[0.14em] text-dim font-medium;
+  }
+  .tab {
+    @apply relative h-11 px-1 text-sm font-medium text-muted hover:text-fg transition-colors;
+  }
+  .tab[data-on="true"] {
+    @apply text-fg;
+  }
+  .tab[data-on="true"]::after {
+    content: "";
+    @apply absolute left-0 right-0 -bottom-px h-0.5 bg-brand rounded-full;
+  }
+}
+
+/* -------------------------------------------------------------- effects */
+.grid-bg {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+}
+.glow-brand {
+  background: radial-gradient(600px 300px at 20% 0%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 70%),
+    radial-gradient(500px 280px at 85% 10%, color-mix(in oklab, var(--brand-2) 14%, transparent), transparent 70%);
+}
+
+/* Hero headline: italic serif and script with a moving blue sheen */
+.sheen {
+  background: linear-gradient(105deg, var(--sheen-a) 0%, var(--sheen-a) 34%, var(--sheen-b) 44%, var(--sheen-c) 50%, var(--sheen-b) 56%, var(--sheen-a) 66%, var(--sheen-a) 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: sheen 7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  filter: drop-shadow(0 0 22px color-mix(in oklab, var(--brand) 28%, transparent));
+}
+@keyframes sheen {
+  0% { background-position: 110% 0; }
+  60%, 100% { background-position: -10% 0; }
+}
+.font-serif-i { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+.font-script { font-family: var(--font-script); font-weight: 400; }
+
+/* Hero: hairline frame and beam */
+.fv-bg {
+  background:
+    radial-gradient(900px 520px at 78% 30%, color-mix(in oklab, var(--brand) 20%, transparent), transparent 65%),
+    radial-gradient(700px 420px at 8% 85%, color-mix(in oklab, var(--brand-deep) 22%, transparent), transparent 70%),
+    var(--bg);
+}
+.fv-lines {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 88px 88px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+.beam {
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand-2) 70%, transparent), transparent);
+  height: 1px;
+}
+
+/* Staircase tiles: monochrome until hovered or focused, then full colour */
+.stair-tile {
+  z-index: var(--z, 10);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.55s, border-color 0.4s, background-color 0.4s;
+}
+.stair-tile .stair-img {
+  filter: grayscale(1) brightness(0.55) contrast(1.1);
+  transition: filter 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.stair-tile .stair-txt { transition: color 0.5s; }
+.stair-tile:hover, .stair-tile:focus-visible {
+  transform: scale(1.42);
+  z-index: 40;
+  border-color: color-mix(in oklab, var(--brand-2) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 40%, transparent), 0 30px 80px -20px color-mix(in oklab, var(--brand) 60%, transparent);
+}
+.stair-tile:hover .stair-img, .stair-tile:focus-visible .stair-img {
+  filter: none;
+  transform: scale(1.06);
+}
+@media (hover: none) {
+  .stair-tile .stair-img { filter: none; }
+}
+
+/* Colour-reveal for photo panels below the hero */
+.reveal-img { filter: grayscale(0.85) brightness(0.7); transition: filter 0.8s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.group:hover .reveal-img, .group:focus-visible .reveal-img { filter: none; transform: scale(1.04); }
+@media (hover: none) { .reveal-img { filter: none; } }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.live-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.9s linear infinite; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .rise, .live-dot, .sheen { animation: none; }
+  .stair-tile, .stair-tile .stair-img, .reveal-img { transition: none; }
+}
