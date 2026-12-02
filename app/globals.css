@@ -24,6 +24,7 @@
   --sheen-b: #8fc2ff;
   --sheen-c: #2f86ff;
   --shadow: 0 1px 0 rgba(160, 190, 255, 0.05) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --spot-strength: 14%;
   color-scheme: dark;
 }
 
@@ -49,6 +50,7 @@
   --sheen-b: #1d5fe0;
   --sheen-c: #4fa8ff;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 40px -22px rgba(15, 40, 100, 0.25);
+  --spot-strength: 10%;
   color-scheme: light;
 }
 
@@ -225,6 +227,38 @@ body {
 .group:hover .reveal-img, .group:focus-visible .reveal-img { filter: none; transform: scale(1.04); }
 @media (hover: none) { .reveal-img { filter: none; } }
 
+/* Cursor highlight on every section (components/Spotlight.tsx) */
+@property --spot-k {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+[data-spot-on] {
+  --spot: color-mix(in oklab, var(--brand) calc(var(--spot-strength) * var(--spot-k)), transparent);
+  transition: --spot-k 0.45s ease;
+}
+[data-spot-on="1"] { --spot-k: 1; }
+
+/* Markets list: 24h range bar fills and flows from right to left */
+.mk-fill {
+  background: linear-gradient(270deg, color-mix(in oklab, var(--c) 12%, transparent), var(--c));
+  opacity: 0.85;
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mk-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, transparent, rgba(255, 255, 255, 0.85), transparent) no-repeat;
+  background-size: 40% 100%;
+  animation: mk-flow 1.8s linear infinite;
+}
+@keyframes mk-flow {
+  from { background-position: 170% 0; }
+  to { background-position: -70% 0; }
+}
+.mk-knob { transition: right 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
 /* Token ticker: flows left to right; hover or focus pauses it and lifts the token */
 .tk-track { animation: tk-flow 48s linear infinite; will-change: transform; }
 .tk:hover .tk-track, .tk:focus-within .tk-track { animation-play-state: paused; }
@@ -248,9 +282,6 @@ body {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
-}
-.nx-spot {
-  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), color-mix(in oklab, var(--brand) 13%, transparent), transparent 65%);
 }
 .nx-orbit { transform-box: view-box; transform-origin: 300px 292px; animation: spin 90s linear infinite; }
 .nx-orbit-rev { animation-duration: 50s; animation-direction: reverse; }
@@ -352,7 +383,7 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .rise, .live-dot, .sheen, .tk-track, .px-flash-up, .px-flash-down, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress { animation: none; }
+  .marquee, .rise, .live-dot, .sheen, .tk-track, .mk-fill::after, .px-flash-up, .px-flash-down, .nx-orbit, .nx-flow, .nx-ring, .nx-ping, .nx-card[data-on="true"], .nx-progress { animation: none; }
   .stair-tile, .stair-tile .stair-img, .reveal-img, .nx-draw, .nx-card { transition: none; }
   .tk { overflow-x: auto; }
   .tk-copy + .tk-copy { display: none; }

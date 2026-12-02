@@ -121,6 +121,7 @@ If a source cannot be reached, the site still works: images fall back to generat
 
 - Colours come from the logo: near-black backgrounds, electric blue (`--brand`), cyan highlights (`--brand-2`) and brushed silver for real estate. Tokens are defined in `app/globals.css`.
 - Fonts: Sora (headings), Geist (text), Instrument Serif italic and Great Vibes script (hero headline).
+- A soft highlight follows the mouse inside whichever section it is over, on every page (`components/Spotlight.tsx`). It is mouse-only and adds no layout or stacking changes.
 
 ## Roadmap
 

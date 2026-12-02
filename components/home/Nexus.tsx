@@ -164,14 +164,8 @@ export default function Nexus() {
       ref={root}
       data-seen={seen}
       className="nx mt-28 relative border-y border-line bg-bg-2 overflow-hidden"
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }}
     >
       <div aria-hidden className="absolute inset-0 fv-lines opacity-50" />
-      <div aria-hidden className="nx-spot absolute inset-0 pointer-events-none" />
 
       <div className="relative mx-auto max-w-[1480px] px-4 sm:px-6 py-20">
         <div className="max-w-2xl">

@@ -122,8 +122,9 @@ function Stat({ k, v, plain }: { k: string; v: string; plain?: boolean }) {
 
 function NetworkRow({ c, on }: { c: Coin; on: boolean }) {
   const q = c.q;
-  // Position of the live price inside today's low–high range.
-  const pos = q && q.high24h > q.low24h ? Math.min(1, Math.max(0, (q.price - q.low24h) / (q.high24h - q.low24h))) : 0.5;
+  // Where the live price sits in today's range. The bar fills from the right
+  // (24h low) toward the left (24h high), with light flowing right to left.
+  const pos = q ? (q.high24h > q.low24h ? Math.min(1, Math.max(0, (q.price - q.low24h) / (q.high24h - q.low24h))) : 0.5) : 0;
   return (
     <Link
       href={`/markets/${c.id}`}
@@ -142,9 +143,9 @@ function NetworkRow({ c, on }: { c: Coin; on: boolean }) {
           <span className="text-dim tracking-wide">{c.symbol}</span>
           <Pct v={q?.change24h} />
         </div>
-        <div className="mt-2 relative h-1 rounded-full bg-card-2" title={q ? `24h range ${fmtPrice(q.low24h)} – ${fmtPrice(q.high24h)}` : undefined}>
-          <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${pos * 100}%`, background: `linear-gradient(90deg, transparent, ${c.color})`, opacity: 0.7 }} />
-          <span className="absolute top-1/2 w-2 h-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card transition-[left] duration-700" style={{ left: `${pos * 100}%`, background: c.color }} />
+        <div className="mt-2 relative h-1 rounded-full bg-card-2" title={q ? `24h range: low ${fmtPrice(q.low24h)} (right) to high ${fmtPrice(q.high24h)} (left)` : undefined}>
+          <span className="mk-fill absolute inset-y-0 right-0 rounded-full overflow-hidden" style={{ width: `${pos * 100}%`, ["--c" as string]: c.color }} />
+          <span className="mk-knob absolute top-1/2 w-2 h-2 translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card" style={{ right: `${pos * 100}%`, background: c.color }} />
         </div>
       </div>
     </Link>
