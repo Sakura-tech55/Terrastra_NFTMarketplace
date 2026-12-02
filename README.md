@@ -36,7 +36,7 @@ Terrastra is the trading layer that connects RedSwan's existing products. One Te
 - **Create.** A 4-step wizard for minting artwork, launching game assets or tokenizing a property (SPV details, valuation, units, yield, then issuer review).
 - **Portfolio.** A profile page with portfolio value, estimated annual rent, and collected, created, offers, favourites and watchlist tabs.
 - **Self-custodial wallets.** Temple, Kukai, Umami and any Beacon-compatible wallet.
-- **Live token prices.** Prices stream in real time. A ticker under the header flows left to right; hovering pauses it and enlarges the token. Clicking a token opens the **Markets** page: a large chart of the selected network (past hour, day, month or year) on the left and every network, with live price, 24h change and 24h range, on the right.
+- **Live token prices.** Prices stream in real time. A ticker under the header flows right to left; hovering pauses it and enlarges the token. Clicking a token opens the **Markets** page: a large chart of the selected network (past hour, day, month or year) on the left and every network, with live price, 24h change and 24h range, on the right.
 - **Light and dark themes**, with keyboard search (`/`).
 
 ## Run the demo

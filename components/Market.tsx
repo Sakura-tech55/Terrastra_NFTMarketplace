@@ -54,7 +54,7 @@ export function FeedBadge({ status, className = "" }: { status: FeedStatus; clas
 }
 
 /* ------------------------------------------------------------- Ticker -- */
-// Three copies of the list scroll left to right; the loop is seamless because
+// Three copies of the list scroll right to left; the loop is seamless because
 // the track moves exactly one copy's width. Hover or focus pauses it.
 export function TokenTicker() {
   const { coins, status } = useMarkets();

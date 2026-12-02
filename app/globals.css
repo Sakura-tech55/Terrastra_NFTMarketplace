@@ -239,9 +239,9 @@ body {
 }
 [data-spot-on="1"] { --spot-k: 1; }
 
-/* Markets list: 24h range bar fills and flows from right to left */
+/* Markets list: 24h range bar, low on the left and high on the right */
 .mk-fill {
-  background: linear-gradient(270deg, color-mix(in oklab, var(--c) 12%, transparent), var(--c));
+  background: linear-gradient(90deg, color-mix(in oklab, var(--c) 12%, transparent), var(--c));
   opacity: 0.85;
   transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -249,20 +249,20 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(270deg, transparent, rgba(255, 255, 255, 0.85), transparent) no-repeat;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent) no-repeat;
   background-size: 40% 100%;
   animation: mk-flow 1.8s linear infinite;
 }
 @keyframes mk-flow {
-  from { background-position: 170% 0; }
-  to { background-position: -70% 0; }
+  from { background-position: -70% 0; }
+  to { background-position: 170% 0; }
 }
-.mk-knob { transition: right 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mk-knob { transition: left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-/* Token ticker: flows left to right; hover or focus pauses it and lifts the token */
+/* Token ticker: flows right to left; hover or focus pauses it and lifts the token */
 .tk-track { animation: tk-flow 48s linear infinite; will-change: transform; }
 .tk:hover .tk-track, .tk:focus-within .tk-track { animation-play-state: paused; }
-@keyframes tk-flow { from { transform: translateX(-33.3333%); } to { transform: translateX(0); } }
+@keyframes tk-flow { from { transform: translateX(0); } to { transform: translateX(-33.3333%); } }
 .tk-item { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s, box-shadow 0.35s; }
 .tk-item:hover, .tk-item:focus-visible {
   transform: scale(1.1);
