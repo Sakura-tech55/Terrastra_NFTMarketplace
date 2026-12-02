@@ -1,4 +1,4 @@
-// Demo data layer. Everything is deterministic (seeded) so server and client
+// Mock data layer. Everything is deterministic (seeded) so server and client
 // render identical markup. Replace with an indexer (TzKT / custom) in production.
 
 import { DROP_PHOTOS, NFT_PHOTOS } from "./photos";
@@ -19,7 +19,7 @@ export const XTZ_USD = 0.22;
 // The mock estate prices were authored at 0.92 USD per tez. Scale them so the
 // USD value of a property lot stays the same at the reference rate.
 const ESTATE_RATE_ADJ = 0.92 / XTZ_USD;
-export const MARKET_FEE = 0.015; // 1.5% marketplace fee (demo)
+export const MARKET_FEE = 0.015; // 1.5% marketplace fee (to be confirmed)
 
 export const CATEGORY_META: Record<Category, { label: string; short: string; blurb: string; color: string }> = {
   estate: {

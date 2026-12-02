@@ -2,7 +2,7 @@
   "name": "terrastra",
   "version": "0.1.0",
   "private": true,
-  "description": "Terrastra — Tezos NFT marketplace for real estate, games and art (demo)",
+  "description": "Terrastra — Tezos NFT marketplace for real estate, games and art",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

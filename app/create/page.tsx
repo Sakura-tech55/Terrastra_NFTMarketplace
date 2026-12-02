@@ -142,7 +142,7 @@ function Create() {
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-semibold">No file? Generate a placeholder</div>
-                    <div className="text-[13px] text-muted">A seeded generative preview, which is useful for demos.</div>
+                    <div className="text-[13px] text-muted">A seeded generative preview you can replace later.</div>
                   </div>
                   <button
                     className="btn btn-ghost"
@@ -299,7 +299,6 @@ function Create() {
                       "Mint on Tezos"
                     )}
                   </button>
-                  <p className="text-[11px] text-dim mt-3 text-center">Demo. Nothing is sent to the chain.</p>
                 </>
               )}
             </div>

@@ -172,7 +172,7 @@ export default function ItemPage() {
                 ) : (
                   <span>
                     Holding this lot requires investor verification.{" "}
-                    <button className="text-brand font-medium" onClick={() => store.requireWallet(() => store.setKycOpen(true))}>Verify (demo)</button>
+                    <button className="text-brand font-medium" onClick={() => store.requireWallet(() => store.setKycOpen(true))}>Verify</button>
                   </span>
                 )}
               </div>
@@ -218,7 +218,7 @@ export default function ItemPage() {
                     <span className="flex-1 text-muted">{o.mine ? <span className="text-brand">You</span> : <span className="num">{o.from}</span>}</span>
                     <span className="text-dim">{o.exp}</span>
                     {mine && !o.mine && (
-                      <button className="btn btn-soft h-8 ml-3 text-[12px]" onClick={() => store.toast({ title: "Offer accepted (demo)", tone: "ok" })}>Accept</button>
+                      <button className="btn btn-soft h-8 ml-3 text-[12px]" onClick={() => store.toast({ title: "Offer accepted", tone: "ok" })}>Accept</button>
                     )}
                   </div>
                 ))}

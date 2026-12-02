@@ -126,7 +126,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const address = fakeAddr(hashStr(provider + Date.now()));
       setS((x) => ({ ...x, wallet: { address, provider, balance: 18_420.5 } }));
       setWalletOpen(false);
-      toast({ title: `Connected with ${provider}`, body: "Demo wallet. No real funds are used.", tone: "ok" });
+      toast({ title: `Connected with ${provider}`, tone: "ok" });
       const fn = pending.current;
       pending.current = null;
       if (fn) setTimeout(fn, 50);

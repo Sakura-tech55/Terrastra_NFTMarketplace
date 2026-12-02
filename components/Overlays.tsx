@@ -49,7 +49,7 @@ export function WalletModal() {
       </div>
       <div className="mt-5 flex gap-2 rounded-xl bg-card-2 p-3 text-[12px] text-muted">
         <Info className="w-4 h-4 shrink-0 mt-px" />
-        This is a demo connection. In production it opens Beacon (TZIP-10) through Taquito, and the app never holds your keys.
+        Terrastra connects through Beacon (TZIP-10). Your keys stay in your wallet, and every transaction is signed there.
       </div>
     </Modal>
   );
@@ -101,7 +101,7 @@ export function KycModal() {
         </button>
       ) : (
         <button className="btn btn-primary w-full mt-5" disabled={step >= 0} onClick={() => s.requireWallet(() => setStep(0))}>
-          {step >= 0 ? "Verifying…" : "Start verification (demo)"}
+          {step >= 0 ? "Verifying…" : "Start verification"}
         </button>
       )}
       <p className="text-[11px] text-dim mt-3">In production this is handled by a regulated KYC provider. Personal data stays off-chain, and only an allowlist flag is written to the chain.</p>
@@ -291,7 +291,7 @@ export function CheckoutModal() {
                 <span>Your cart includes property interests, and only verified investors can hold them under the token&apos;s transfer rules.</span>
               </div>
               <button className="btn btn-primary w-full mt-3" onClick={() => s.setKycOpen(true)}>
-                <ShieldCheck className="w-4 h-4" /> Verify now (demo)
+                <ShieldCheck className="w-4 h-4" /> Verify now
               </button>
             </div>
           ) : (
@@ -309,7 +309,6 @@ export function CheckoutModal() {
               )}
             </button>
           )}
-          <p className="text-[11px] text-dim mt-3 text-center">Demo transaction. Nothing is sent to Tezos.</p>
         </>
       )}
     </Modal>

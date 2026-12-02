@@ -45,7 +45,7 @@ function Hero() {
             <SheenHeadline />
           </div>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
-            The Tezos marketplace of the RedSwan ecosystem: TERRACITY property interests, Liquen Arena items and art with royalties enforced on every sale.
+            The Tezos marketplace of the Terraloom ecosystem: TERRACITY property interests, Liquen Arena items and art with royalties enforced on every sale.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/explore" className="btn btn-primary h-12 px-6 text-[15px]">

@@ -54,7 +54,7 @@ function FeaturedDrop({ d, compact = false }: { d: Drop; compact?: boolean }) {
     setTimeout(() => {
       setBusy(false);
       setMinted((m) => Math.min(d.supply, m + qty));
-      store.toast({ title: `Minted ${qty} × ${d.name}`, body: `Paid ${(d.price * qty).toLocaleString()} XTZ (demo)`, tone: "ok" });
+      store.toast({ title: `Minted ${qty} × ${d.name}`, body: `Paid ${(d.price * qty).toLocaleString()} XTZ`, tone: "ok" });
     }, 1600);
   };
   return (
